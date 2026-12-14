@@ -9,7 +9,9 @@ A Windows-inspired desktop experience that runs as a static website in your brow
 - A classic desktop layout with This PC, Recycle Bin, and Settings system icons.
 - Simple This PC and Recycle Bin preview windows, with no access to real device files.
 - A centered Windows-style taskbar, Start menu, and quick-controls panel.
-- A Settings window with Home, Display, Personalization, and System Information sections.
+- A Settings window with Home, Display, Personalization, System Information, and a safe Windows Optimization Guide.
+- A browser-only review checklist for power mode, startup apps, storage, and per-app graphics.
+- Clear reminders to keep Windows security protections enabled.
 - Live browser viewport, platform, language, and browser details.
 - Dark/light themes, accent colors, and three desktop backgrounds.
 - Responsive layouts for desktop, tablet, and mobile screens.
