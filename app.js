@@ -321,7 +321,7 @@
       toggleWindowMaximize(target, button);
     });
   });
-  $$('[data-system-action]').forEach(button => {
+  $$$('[data-system-action]').forEach(button => {
     button.addEventListener('click', () => {
       const action = button.dataset.systemAction;
       if (action === 'close') {
