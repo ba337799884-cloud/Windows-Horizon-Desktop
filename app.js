@@ -132,6 +132,26 @@
     element.style.zIndex = String(nextWindowZ);
   }
 
+  function toggleWindowMaximize(element, button) {
+    if (!element.classList.contains('maximized')) {
+      element.dataset.restoreGeometry = JSON.stringify({
+        left: element.style.left, top: element.style.top,
+        right: element.style.right, bottom: element.style.bottom,
+        width: element.style.width, height: element.style.height,
+        transform: element.style.transform
+      });
+      ['left','top','right','bottom','width','height','transform'].forEach(prop => element.style[prop] = '');
+      element.classList.add('maximized');
+    } else {
+      element.classList.remove('maximized');
+      let previous = {};
+      try { previous = JSON.parse(element.dataset.restoreGeometry || '{}'); } catch (_) {}
+      Object.keys(previous).forEach(prop => element.style[prop] = previous[prop] || '');
+    }
+    if (button) button.setAttribute('aria-label', element.classList.contains('maximized') ? 'Restore window' : 'Maximize window');
+    focusWindow(element);
+  }
+
   function restoreWindow(element) {
     if (!element) return;
     element.hidden = false;
@@ -143,6 +163,13 @@
     if (!element) return;
     element.hidden = true;
     element.classList.remove('minimized', 'maximized');
+    if (element === filePreviewWindow) {
+      const oldUrl = element.dataset.objectUrl;
+      if (oldUrl) URL.revokeObjectURL(oldUrl);
+      delete element.dataset.objectUrl;
+      activeObjectUrls.clear();
+      $('#viewerLauncher').hidden = true;
+    }
   }
 
   function makeExplorerFileCard(file, index) {
@@ -197,7 +224,11 @@
     selectedExplorerFile = file;
     $('#filePreviewTitle').textContent = file.name;
     filePreviewBody.replaceChildren();
+    const previousUrl = filePreviewWindow.dataset.objectUrl;
+    if (previousUrl) URL.revokeObjectURL(previousUrl);
     const url = URL.createObjectURL(file);
+    filePreviewWindow.dataset.objectUrl = url;
+    activeObjectUrls.clear();
     activeObjectUrls.add(url);
     const type = file.type || '';
     const name = file.name.toLowerCase();
@@ -239,6 +270,7 @@
       filePreviewBody.appendChild(message);
     }
     restoreWindow(filePreviewWindow);
+    $('#viewerLauncher').hidden = false;
   }
 
   function beginWindowDrag(element, handle) {
@@ -285,9 +317,8 @@
       if (event.target.closest('button,input,label')) return;
       const kind = handle.dataset.windowDrag;
       const target = kind === 'settings' ? settingsWindow : kind === 'explorer' ? systemWindow : filePreviewWindow;
-      target.classList.toggle('maximized');
       const button = target.querySelector('[data-window-action="maximize"],[data-system-action="maximize"],[data-viewer-action="maximize"]');
-      if (button) button.setAttribute('aria-label', target.classList.contains('maximized') ? 'Restore window' : 'Maximize window');
+      toggleWindowMaximize(target, button);
     });
   });
 
@@ -403,10 +434,7 @@
     button.addEventListener('click', () => {
       const action = button.dataset.windowAction;
       if (action === 'minimize') setWindowVisible(false);
-      if (action === 'maximize') {
-        settingsWindow.classList.toggle('maximized');
-        button.setAttribute('aria-label', settingsWindow.classList.contains('maximized') ? 'Restore window' : 'Maximize window');
-      }
+      if (action === 'maximize') toggleWindowMaximize(settingsWindow, button);
       if (action === 'close') {
         closeWindow(settingsWindow);
         $('#settingsLauncher').classList.remove('active');
