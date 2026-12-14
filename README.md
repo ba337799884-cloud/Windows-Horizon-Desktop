@@ -11,7 +11,8 @@ A Windows-inspired desktop experience that runs as a static website in your brow
 - A visual Settings window with Home, Display, Personalization, System Information, and a safe Windows Optimization Guide.
 - A browser-only review checklist for power mode, startup apps, storage, and per-app graphics.
 - Clear reminders to keep Windows security protections enabled.
-- A visual-only This PC and Recycle Bin preview, without access to real device files.
+- A File Explorer preview with real file-picker access to files or folders the user explicitly selects.
+- In-browser previews for images, PDFs, text files, audio, and video where supported.
 - Live browser viewport, platform, language, and browser details.
 - Dark/light themes, accent colors, and alternate desktop backgrounds.
 - Responsive layouts for desktop, tablet, and mobile screens.
