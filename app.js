@@ -9,11 +9,20 @@
   const settingsWindow = $('#settingsWindow');
   const systemWindow = $('#systemWindow');
   const systemWindowContent = $('#systemWindowContent');
+  const filePreviewWindow = $('#filePreviewWindow');
+  const filePreviewBody = $('#filePreviewBody');
+  const localFileInput = $('#localFileInput');
+  const localFolderInput = $('#localFolderInput');
   const startMenu = $('#startMenu');
   const quickPanel = $('#quickPanel');
   const toast = $('#desktopToast');
   let toastTimer = 0;
   let clockTimer = 0;
+  let nextWindowZ = 20;
+  let explorerFiles = [];
+  let currentExplorerView = 'this-pc';
+  let selectedExplorerFile = null;
+  const activeObjectUrls = new Set();
 
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduceMotion) document.body.classList.add('reduce-motion');
@@ -80,19 +89,34 @@
   $('#enterDesktop').addEventListener('click', openDesktop);
   $('#settingsLauncher').addEventListener('click', () => {
     closeFlyouts();
-    setWindowVisible(true);
-    navigate('overview');
+    const alreadyVisible = !settingsWindow.hidden && !settingsWindow.classList.contains('minimized');
+    if (alreadyVisible) {
+      settingsWindow.classList.add('minimized');
+      $('#settingsLauncher').classList.remove('active');
+    } else {
+      setWindowVisible(true);
+    }
+  });
+
+  $('#explorerLauncher').addEventListener('click', () => {
+    const alreadyVisible = !systemWindow.hidden && !systemWindow.classList.contains('minimized');
+    if (alreadyVisible) {
+      systemWindow.classList.add('minimized');
+      $('#explorerLauncher').classList.remove('active');
+    } else {
+      openSystemWindow(currentExplorerView === 'selected-files' ? 'selected-files' : 'this-pc');
+      $('#explorerLauncher').classList.add('active');
+    }
   });
 
   function setWindowVisible(visible) {
-    settingsWindow.hidden = !visible;
-    settingsWindow.classList.remove('minimized');
     if (visible) {
-      settingsWindow.style.zIndex = '5';
+      restoreWindow(settingsWindow);
       startMenu.hidden = true;
       $('#startButton').setAttribute('aria-expanded', 'false');
       $('#settingsLauncher').classList.add('active');
     } else {
+      settingsWindow.classList.add('minimized');
       $('#settingsLauncher').classList.remove('active');
     }
   }
@@ -102,32 +126,198 @@
     return '<button type="button" class="explorer-item" data-folder-name="' + name + '"><span class="explorer-folder"><svg><use href="#i-folder"/></svg></span><strong>' + name + '</strong><small>Folder</small></button>';
   }
 
+  function focusWindow(element) {
+    if (!element || element.hidden) return;
+    nextWindowZ += 1;
+    element.style.zIndex = String(nextWindowZ);
+  }
+
+  function restoreWindow(element) {
+    if (!element) return;
+    element.hidden = false;
+    element.classList.remove('minimized');
+    focusWindow(element);
+  }
+
+  function closeWindow(element) {
+    if (!element) return;
+    element.hidden = true;
+    element.classList.remove('minimized', 'maximized');
+  }
+
+  function makeExplorerFileCard(file, index) {
+    const path = file.webkitRelativePath || file.name;
+    const ext = file.name.includes('.') ? file.name.split('.').pop().toUpperCase() : 'FILE';
+    return '<button type="button" class="explorer-item explorer-file-item" data-file-index="' + index + '">' +
+      '<span class="explorer-file-symbol">' + escapeHtml(ext.slice(0, 4)) + '</span>' +
+      '<strong>' + escapeHtml(file.name) + '</strong><small>' + escapeHtml(formatFileSize(file.size)) + '</small></button>';
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  }
+
+  function formatFileSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function renderSelectedFiles(files, sourceLabel) {
+    explorerFiles = Array.from(files || []);
+    currentExplorerView = 'selected-files';
+    $('#systemWindowTitle').textContent = sourceLabel || 'Selected files';
+    $('#systemBreadcrumb').textContent = sourceLabel || 'Selected files';
+    systemWindowContent.replaceChildren();
+    const heading = document.createElement('div');
+    heading.className = 'explorer-section-title';
+    heading.textContent = explorerFiles.length + ' item' + (explorerFiles.length === 1 ? '' : 's');
+    systemWindowContent.appendChild(heading);
+    if (!explorerFiles.length) {
+      const empty = document.createElement('div');
+      empty.className = 'recycle-empty folder-empty';
+      empty.innerHTML = '<h3>No files selected</h3><p>Choose files or a folder from your device to view them here.</p>';
+      systemWindowContent.appendChild(empty);
+    } else {
+      const grid = document.createElement('div');
+      grid.className = 'explorer-items';
+      explorerFiles.forEach((file,index)=>{
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = makeExplorerFileCard(file,index);
+        grid.appendChild(wrapper.firstElementChild);
+      });
+      systemWindowContent.appendChild(grid);
+    }
+    $('#systemWindowStatus').textContent = explorerFiles.length + ' selected item' + (explorerFiles.length === 1 ? '' : 's');
+    focusWindow(systemWindow);
+  }
+
+  function openFilePreview(file) {
+    if (!file) return;
+    selectedExplorerFile = file;
+    $('#filePreviewTitle').textContent = file.name;
+    filePreviewBody.replaceChildren();
+    const url = URL.createObjectURL(file);
+    activeObjectUrls.add(url);
+    const type = file.type || '';
+    const name = file.name.toLowerCase();
+    const extension = name.includes('.') ? name.split('.').pop() : '';
+    if (type.startsWith('image/')) {
+      const image = document.createElement('img');
+      image.className = 'file-preview-image';
+      image.src = url;
+      image.alt = file.name;
+      filePreviewBody.appendChild(image);
+    } else if (type === 'application/pdf' || extension === 'pdf') {
+      const frame = document.createElement('iframe');
+      frame.className = 'file-preview-frame';
+      frame.src = url;
+      frame.title = file.name;
+      filePreviewBody.appendChild(frame);
+    } else if (type.startsWith('text/') || ['txt','md','json','csv','log','html','css','js','xml'].includes(extension)) {
+      const pre = document.createElement('pre');
+      pre.className = 'file-preview-text';
+      file.text().then(content => {
+        if (!filePreviewWindow.hidden && selectedExplorerFile === file) pre.textContent = content;
+      }).catch(()=>{pre.textContent='This text file could not be read.';});
+      filePreviewBody.appendChild(pre);
+    } else if (type.startsWith('audio/') || type.startsWith('video/')) {
+      const media = document.createElement(type.startsWith('audio/') ? 'audio' : 'video');
+      media.className = 'file-preview-media';
+      media.controls = true;
+      media.src = url;
+      filePreviewBody.appendChild(media);
+    } else {
+      const message = document.createElement('div');
+      message.className = 'file-preview-unsupported';
+      message.innerHTML = '<h3>File selected</h3><p>This file type is not previewed inside Horizon. You can still open or save it using your browser.</p>';
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = file.name;
+      link.textContent = 'Download a copy';
+      message.appendChild(link);
+      filePreviewBody.appendChild(message);
+    }
+    restoreWindow(filePreviewWindow);
+  }
+
+  function beginWindowDrag(element, handle) {
+    if (!element || !handle) return;
+    handle.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || event.target.closest('button,input,label,a')) return;
+      if (element.classList.contains('maximized')) return;
+      focusWindow(element);
+      const rect = element.getBoundingClientRect();
+      const offsetX = event.clientX - rect.left;
+      const offsetY = event.clientY - rect.top;
+      element.style.left = rect.left + 'px';
+      element.style.top = rect.top + 'px';
+      element.style.right = 'auto';
+      element.style.bottom = 'auto';
+      if (element === systemWindow) element.style.transform = 'none';
+      const move = moveEvent => {
+        const width = element.offsetWidth;
+        const height = element.offsetHeight;
+        const left = Math.max(0, Math.min(window.innerWidth - Math.min(width, window.innerWidth), moveEvent.clientX - offsetX));
+        const top = Math.max(0, Math.min(window.innerHeight - 46, moveEvent.clientY - offsetY));
+        element.style.left = left + 'px';
+        element.style.top = top + 'px';
+      };
+      const finish = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', finish);
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', finish);
+    });
+  }
+
+  function makeResizableWindow(element, titlebar) {
+    beginWindowDrag(element, titlebar);
+    element.addEventListener('pointerdown', () => focusWindow(element));
+  }
+
+  makeResizableWindow(settingsWindow, $('[data-window-drag="settings"]'));
+  makeResizableWindow(systemWindow, $('[data-window-drag="explorer"]'));
+  makeResizableWindow(filePreviewWindow, $('[data-window-drag="viewer"]'));
+  $('[data-window-drag]').forEach(handle => {
+    handle.addEventListener('dblclick', event => {
+      if (event.target.closest('button,input,label')) return;
+      const kind = handle.dataset.windowDrag;
+      const target = kind === 'settings' ? settingsWindow : kind === 'explorer' ? systemWindow : filePreviewWindow;
+      target.classList.toggle('maximized');
+      const button = target.querySelector('[data-window-action="maximize"],[data-system-action="maximize"],[data-viewer-action="maximize"]');
+      if (button) button.setAttribute('aria-label', target.classList.contains('maximized') ? 'Restore window' : 'Maximize window');
+    });
+  });
+
   function openSystemWindow(view) {
     closeFlyouts();
-    systemWindow.hidden = false;
-    systemWindow.classList.remove('minimized');
-    systemWindow.style.zIndex = '4';
+    restoreWindow(systemWindow);
+    $('#explorerLauncher').classList.add('active');
+    currentExplorerView = view;
     const title = view === 'recycle-bin' ? 'Recycle Bin' : view === 'this-pc' ? 'This PC' : view;
     $('#systemWindowTitle').textContent = title;
     $('#systemBreadcrumb').textContent = title;
     $('#systemWindowStatus').textContent = title;
     if (view === 'this-pc') {
-      $('#systemWindowTitle').textContent = 'This PC';
-      $('#systemBreadcrumb').textContent = 'This PC';
-      $('#systemWindowStatus').textContent = '4 folders · 1 preview drive';
       systemWindowContent.innerHTML =
         '<div class="explorer-section-title">Folders</div><div class="explorer-items">' + folderNames.map(folderTile).join('') + '</div>' +
         '<div class="explorer-section-title drive-heading">Devices and drives</div>' +
-        '<div class="drive-tile"><span class="drive-picture"><svg><use href="#i-drive"/></svg></span><div class="drive-copy"><strong>Local Disk (C:)</strong><span>Sample drive · Preview only</span><div class="drive-meter"><i></i></div></div></div>';
+        '<div class="drive-tile"><span class="drive-picture"><svg><use href="#i-drive"/></svg></span><div class="drive-copy"><strong>Local files</strong><span>Choose a folder or files from your device</span><div class="drive-meter"><i></i></div></div></div>' +
+        '<div class="explorer-help">Use <b>Open files</b> or <b>Open folder</b> to browse files that you choose to share with this website.</div>';
+      $('#systemWindowStatus').textContent = 'This PC · Browser file access';
     } else if (view === 'recycle-bin') {
       systemWindowContent.innerHTML =
-        '<div class="recycle-empty"><span class="recycle-empty-icon"><svg><use href="#i-trash"/></svg></span><h3>Recycle Bin is empty</h3><p>This is a visual preview. It does not show or change files on your computer.</p></div>';
-      $('#systemWindowStatus').textContent = '0 items';
+        '<div class="recycle-empty"><span class="recycle-empty-icon"><svg><use href="#i-trash"/></svg></span><h3>Recycle Bin preview</h3><p>This preview cannot view or restore items in your real Windows Recycle Bin.</p></div>';
+      $('#systemWindowStatus').textContent = 'Preview only';
     } else if (folderNames.includes(view)) {
       systemWindowContent.innerHTML =
-        '<div class="explorer-section-title">' + view + '</div>' +
-        '<div class="recycle-empty folder-empty"><span class="recycle-empty-icon"><svg><use href="#i-folder"/></svg></span><h3>This folder is empty</h3><p>Horizon does not read your real Desktop, Documents, Downloads, or Pictures folders.</p></div>';
-      $('#systemWindowStatus').textContent = '0 items · Preview folder';
+        '<div class="explorer-section-title">' + escapeHtml(view) + '</div>' +
+        '<div class="recycle-empty folder-empty"><span class="recycle-empty-icon"><svg><use href="#i-folder"/></svg></span><h3>Choose a folder to open it</h3><p>Click Open folder above, then select ' + escapeHtml(view) + ' in the file picker. The browser will only share the folder you select.</p></div>';
+      $('#systemWindowStatus').textContent = 'Folder picker required';
+    } else if (view === 'selected-files') {
+      renderSelectedFiles(explorerFiles, 'Selected files');
     }
   }
 
@@ -156,9 +346,18 @@
     else showToast(icon.dataset.desktopItem + ' is shown as a desktop icon in this preview.');
   });
 
+  systemWindowContent.addEventListener('click', event => {
+    const item = event.target.closest('[data-file-index]');
+    if (item) {
+      selectedExplorerFile = explorerFiles[Number(item.dataset.fileIndex)] || null;
+      $('.explorer-file-item').forEach(row => row.classList.toggle('selected', row === item));
+    }
+  });
   systemWindowContent.addEventListener('dblclick', event => {
     const folder = event.target.closest('[data-folder-name]');
+    const fileItem = event.target.closest('[data-file-index]');
     if (folder) openSystemWindow(folder.dataset.folderName);
+    if (fileItem) openFilePreview(explorerFiles[Number(fileItem.dataset.fileIndex)]);
   });
   $('#systemBack').addEventListener('click', () => openSystemWindow('this-pc'));
   $('#systemForward').addEventListener('click', () => showToast('No next location in this preview.'));
@@ -209,8 +408,8 @@
         button.setAttribute('aria-label', settingsWindow.classList.contains('maximized') ? 'Restore window' : 'Maximize window');
       }
       if (action === 'close') {
-        setWindowVisible(false);
-        showToast('Settings closed. Open it again from the taskbar.');
+        closeWindow(settingsWindow);
+        $('#settingsLauncher').classList.remove('active');
       }
     });
   });
@@ -231,7 +430,13 @@
     const app = event.target.closest('[data-start-app]');
     const recommendation = event.target.closest('[data-recommendation]');
     const action = event.target.closest('[data-start-action]');
-    if (app) showToast(app.dataset.startApp + ' is part of the visual Start-menu preview only.');
+    if (app && app.dataset.startApp === 'File Explorer') {
+      openSystemWindow('this-pc');
+      $('#explorerLauncher').classList.add('active');
+    } else if (app && app.dataset.startApp === 'Settings') {
+      setWindowVisible(true);
+      navigate('overview');
+    } else if (app) showToast(app.dataset.startApp + ' is a Start-menu preview shortcut.');
     if (recommendation) showToast(recommendation.dataset.recommendation + ' is a sample recommended item.');
     if (action) showToast(action.dataset.startAction === 'power' ? 'Power options are visual only in this preview.' : 'This Start-menu section is a visual preview.');
   });
@@ -247,6 +452,20 @@
     $('#quickSettingsButton').setAttribute('aria-expanded', String(willOpen));
   });
   $('#closeQuickPanel').addEventListener('click', closeFlyouts);
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeFlyouts();
+    if (event.altKey && event.key === 'F4') {
+      event.preventDefault();
+      const windows = [filePreviewWindow, systemWindow, settingsWindow];
+      const topWindow = windows.filter(win => win && !win.hidden && !win.classList.contains('minimized'))
+        .sort((a,b)=>Number(b.style.zIndex || 0)-Number(a.style.zIndex || 0))[0];
+      if (topWindow) closeWindow(topWindow);
+    }
+    if ((event.metaKey || event.key === 'Meta') && event.key.toLowerCase() === 'r') {
+      event.preventDefault();
+    }
+  });
 
   document.addEventListener('pointerdown', event => {
     if (!startMenu.hidden && !startMenu.contains(event.target) && !$('#startButton').contains(event.target)) {
@@ -347,7 +566,12 @@
 
   window.addEventListener('resize', () => {
     updateSessionDetails();
-    if (settingsWindow.classList.contains('maximized')) settingsWindow.classList.remove('maximized');
+    [settingsWindow, systemWindow, filePreviewWindow].forEach(win => {
+      if (!win || win.hidden || win.classList.contains('maximized')) return;
+      const rect = win.getBoundingClientRect();
+      if (rect.right > window.innerWidth) win.style.left = Math.max(8, window.innerWidth - win.offsetWidth - 8) + 'px';
+      if (rect.bottom > window.innerHeight - 44) win.style.top = Math.max(8, window.innerHeight - win.offsetHeight - 52) + 'px';
+    });
   });
   window.addEventListener('online', updateSessionDetails);
   window.addEventListener('offline', updateSessionDetails);
