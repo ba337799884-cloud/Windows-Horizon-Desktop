@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071326">
+  <meta name="description" content="Windows Horizon is a polished, browser-based desktop concept inspired by the calm, familiar feel of Windows 11.">
+  <title>Windows Horizon — Desktop Preview</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%2353a8ff' d='M3 8 21 5v17H3zm22-4 20-3v21H25zM3 27h18v17L3 41zm22 0h20v21l-20-3z'/%3E%3C/svg%3E">
+</head>
+<body data-theme="dark" data-wallpaper="aurora">
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-windows" viewBox="0 0 24 24"><path d="M2 5.2 10.7 4v7.5H2zm10.2-1.4L22 2.4v9.1h-9.8zM2 12.9h8.7v7.4L2 19.1zm10.2 0H22v8.8l-9.8-1.4z" fill="currentColor"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 21h8m-4-4v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.4a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.4-3h1.2A4.5 4.5 0 0 0 22 10.2C22 6.2 17.5 3 12 3Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7.2" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.7" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9a14 14 0 0 1 18 0M6.5 12.5a9 9 0 0 1 11 0M10 16a3.5 3.5 0 0 1 4 0M12 20h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4zm12-1a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="7" width="17" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M22 10v4M6 10h8v4H6z" fill="currentColor"/></symbol>
+    <symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="m7 7 10 10-5 4V3l5 4L7 17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10m6.4-6.4a9 9 0 1 1-12.8 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m19.4 13.5 1.1.9-1.5 2.6-1.4-.5a7.8 7.8 0 0 1-1.6.9l-.3 1.5h-3l-.3-1.5a7.8 7.8 0 0 1-1.6-.9l-1.4.5-1.5-2.6 1.1-.9a7.7 7.7 0 0 1 0-1.8l-1.1-.9 1.5-2.6 1.4.5a7.8 7.8 0 0 1 1.6-.9l.3-1.5h3l.3 1.5a7.8 7.8 0 0 1 1.6.9l1.4-.5 1.5 2.6-1.1.9a7.7 7.7 0 0 1 0 1.8Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <section class="boot-screen" id="bootScreen" aria-label="Starting Windows Horizon">
+    <div class="boot-center">
+      <div class="windows-mark boot-mark"><span></span><span></span><span></span><span></span></div>
+      <div class="boot-brand">HORIZON</div>
+      <div class="boot-progress"><span></span></div>
+      <p id="bootMessage">Starting your desktop experience</p>
+    </div>
+    <div class="boot-footer"><span>WINDOWS-INSPIRED WEB PREVIEW</span><span>BUILD 01.2026</span></div>
+  </section>
+
+  <section class="lock-screen" id="lockScreen" hidden>
+    <div class="lock-top"><span class="lock-brand"><span class="mini-mark"></span> HORIZON</span><span class="lock-build">WEB DESKTOP PREVIEW</span></div>
+    <div class="lock-center">
+      <div class="lock-time" id="lockTime">12:38</div>
+      <div class="lock-date" id="lockDate">Monday, December 14</div>
+      <div class="lock-weather">A fresh space for a fresh start</div>
+    </div>
+    <div class="lock-bottom">
+      <div class="lock-hint">Your desktop is ready</div>
+      <button class="enter-button" id="enterDesktop">Enter desktop <svg><use href="#i-chevron"/></svg></button>
+      <div class="lock-note">This is a website preview, not a Windows login screen.</div>
+    </div>
+  </section>
+
+  <main class="desktop" id="desktop" hidden>
+    <div class="wallpaper-glow glow-one"></div>
+    <div class="wallpaper-glow glow-two"></div>
+    <div class="wallpaper-ribbon"></div>
+    <div class="desktop-topline">
+      <div class="desktop-brand"><span class="mini-mark"></span><span>HORIZON</span><span class="brand-divider">/</span><span class="brand-muted">DESKTOP EXPERIENCE</span></div>
+      <div class="desktop-build"><span class="status-dot"></span> LOCAL WEB SESSION</div>
+    </div>
+
+    <div class="desktop-welcome">
+      <div class="welcome-kicker">A CALMER WAY TO WORK</div>
+      <h1>Make yourself<br><span>at home.</span></h1>
+      <p>A familiar desktop feeling, made for the browser.</p>
+      <button class="welcome-open" id="welcomeOpen"><svg><use href="#i-settings"/></svg> Open settings <svg class="arrow"><use href="#i-chevron"/></svg></button>
+    </div>
+
+    <section class="settings-window" id="settingsWindow" aria-label="Horizon Settings">
+      <header class="window-titlebar">
+        <div class="window-app-title"><span class="window-app-icon"><svg><use href="#i-settings"/></svg></span><span>Settings</span></div>
+        <label class="window-search"><svg><use href="#i-search"/></svg><input id="settingsSearch" type="search" placeholder="Find a setting" autocomplete="off"></label>
+        <div class="window-controls">
+          <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window"><span class="minimize-glyph"></span></button>
+          <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window"><span class="maximize-glyph"></span></button>
+          <button type="button" class="window-control close-control" data-window-action="close" aria-label="Close window"><span>×</span></button>
+        </div>
+      </header>
+      <div class="window-body">
+        <aside class="settings-sidebar">
+          <div class="user-card"><div class="user-avatar">H</div><div><strong>Horizon user</strong><span>Local preview</span></div><span class="user-menu-dot">•••</span></div>
+          <div class="nav-caption">YOUR WORKSPACE</div>
+          <nav class="settings-nav" id="sectionNav" aria-label="Settings sections">
+            <button class="nav-item active" data-section="overview"><svg><use href="#i-home"/></svg><span>Home</span><i></i></button>
+            <button class="nav-item" data-section="display"><svg><use href="#i-monitor"/></svg><span>Display</span><i></i></button>
+            <button class="nav-item" data-section="personalize"><svg><use href="#i-palette"/></svg><span>Personalization</span><i></i></button>
+            <button class="nav-item" data-section="system"><svg><use href="#i-info"/></svg><span>System information</span><i></i></button>
+          </nav>
+          <div class="sidebar-bottom"><span class="sidebar-status-dot"></span><div><strong>Preview mode</strong><span>No system changes</span></div></div>
+        </aside>
+
+        <div class="settings-content" id="settingsContent">
+          <section class="settings-page active" data-page="overview">
+            <div class="page-eyebrow">YOUR SPACE</div>
+            <div class="page-heading"><div><h2>Good to see you.</h2><p>Everything is in its place. Make it yours.</p></div><div class="heading-chip"><span class="status-dot"></span> All set</div></div>
+            <div class="welcome-card">
+              <div class="welcome-card-copy"><div class="welcome-card-label">WINDOWS HORIZON</div><h3>A desktop that<br>feels like yours.</h3><p>Explore the look, adjust your colors, and make this space feel right.</p><button class="text-action" data-open-section="personalize">Personalize your desktop <svg><use href="#i-chevron"/></svg></button></div>
+              <div class="welcome-card-art"><div class="art-ring ring-a"></div><div class="art-ring ring-b"></div><div class="art-window"><div></div><div></div><div></div><div></div></div><div class="art-glint"></div></div>
+            </div>
+            <div class="content-section-head"><div><h3>At a glance</h3><p>A quick look at this browser session.</p></div><span class="live-label"><i></i> LIVE SESSION</span></div>
+            <div class="overview-grid">
+              <article class="info-card"><div class="card-icon blue"><svg><use href="#i-monitor"/></svg></div><div class="card-label">DISPLAY</div><strong id="overviewResolution">Detecting…</strong><span>Current browser viewport</span></article>
+              <article class="info-card"><div class="card-icon violet"><svg><use href="#i-settings"/></svg></div><div class="card-label">EXPERIENCE</div><strong>Horizon Web</strong><span>Windows-inspired interface</span></article>
+              <article class="info-card"><div class="card-icon mint"><svg><use href="#i-info"/></svg></div><div class="card-label">SESSION</div><strong>Running locally</strong><span>No account or sign-in needed</span></article>
+            </div>
+            <div class="notice-card"><div class="notice-icon"><svg><use href="#i-info"/></svg></div><div><strong>A note about this experience</strong><p>Horizon is a visual website. Its controls change this page only — they do not modify Windows, drivers, hardware, or system settings.</p></div></div>
+          </section>
+
+          <section class="settings-page" data-page="display">
+            <div class="page-eyebrow">YOUR WORKSPACE</div>
+            <div class="page-heading"><div><h2>Display</h2><p>See how your workspace is shown in this browser.</p></div><div class="heading-chip"><span class="status-dot"></span> Connected</div></div>
+            <article class="settings-card display-preview-card">
+              <div class="display-illustration"><div class="display-screen"><div class="screen-glow"></div><div class="screen-logo"><span></span><span></span><span></span><span></span></div></div><div class="display-stand"></div><div class="display-base"></div></div>
+              <div class="display-details"><div class="card-label">CURRENT VIEWPORT</div><h3 id="displayResolution">Detecting display…</h3><p>This is the size of the browser window area, not a change to your monitor's actual resolution.</p><div class="display-tags"><span>Browser preview</span><span>Auto detected</span></div></div>
+            </article>
+            <div class="settings-card setting-row-card"><div><strong>Interface motion</strong><p>Choose whether small transitions play in this preview.</p></div><label class="switch"><input type="checkbox" id="motionToggle" checked><span></span></label></div>
+            <div class="settings-card setting-row-card"><div><strong>Reduced visual effects</strong><p>Use your device's accessibility preference for reduced motion.</p></div><span class="setting-value" id="motionPreference">Checking…</span></div>
+            <div class="notice-card"><div class="notice-icon"><svg><use href="#i-info"/></svg></div><div><strong>Display settings are visual only</strong><p>This page cannot change your Windows resolution, refresh rate, scaling, or physical monitor brightness.</p></div></div>
+          </section>
+
+          <section class="settings-page" data-page="personalize">
+            <div class="page-eyebrow">MAKE IT YOURS</div>
+            <div class="page-heading"><div><h2>Personalization</h2><p>Set the mood for your desktop.</p></div><div class="heading-chip"><span class="status-dot"></span> Customizable</div></div>
+            <div class="content-section-head"><div><h3>Choose your theme</h3><p>Switch the colors used throughout Horizon.</p></div></div>
+            <div class="theme-grid">
+              <button class="theme-choice selected" data-theme-choice="dark"><span class="theme-swatch dark-swatch"><i></i><i></i><i></i></span><span><strong>Dark</strong><small>Deep, calm surfaces</small></span><span class="choice-check"><svg><use href="#i-check"/></svg></span></button>
+              <button class="theme-choice" data-theme-choice="light"><span class="theme-swatch light-swatch"><i></i><i></i><i></i></span><span><strong>Light</strong><small>Bright, clean surfaces</small></span><span class="choice-check"><svg><use href="#i-check"/></svg></span></button>
+            </div>
+            <div class="content-section-head space-top"><div><h3>Accent color</h3><p>Choose the highlight color for buttons and details.</p></div></div>
+            <div class="accent-options">
+              <button class="accent-choice active" data-accent="#5ba9ff" style="--swatch:#5ba9ff" aria-label="Blue accent"></button>
+              <button class="accent-choice" data-accent="#a78bfa" style="--swatch:#a78bfa" aria-label="Violet accent"></button>
+              <button class="accent-choice" data-accent="#44c7a1" style="--swatch:#44c7a1" aria-label="Mint accent"></button>
+              <button class="accent-choice" data-accent="#f0a66b" style="--swatch:#f0a66b" aria-label="Amber accent"></button>
+              <button class="accent-choice" data-accent="#ec83b4" style="--swatch:#ec83b4" aria-label="Rose accent"></button>
+            </div>
+            <div class="content-section-head space-top"><div><h3>Desktop background</h3><p>Pick a color atmosphere for the desktop.</p></div></div>
+            <div class="wallpaper-options">
+              <button class="wallpaper-choice wallpaper-aurora active" data-wallpaper-choice="aurora"><span></span><strong>Aurora</strong></button>
+              <button class="wallpaper-choice wallpaper-cobalt" data-wallpaper-choice="cobalt"><span></span><strong>Blue hour</strong></button>
+              <button class="wallpaper-choice wallpaper-dusk" data-wallpaper-choice="dusk"><span></span><strong>Afterglow</strong></button>
+            </div>
+            <div class="notice-card"><div class="notice-icon"><svg><use href="#i-info"/></svg></div><div><strong>Your choices stay in this page</strong><p>Theme, accent, and background choices are visual preferences for this preview only.</p></div></div>
+          </section>
+
+          <section class="settings-page" data-page="system">
+            <div class="page-eyebrow">ABOUT THIS EXPERIENCE</div>
+            <div class="page-heading"><div><h2>System information</h2><p>Details detected from your browser session.</p></div><div class="heading-chip"><span class="status-dot"></span> Online</div></div>
+            <div class="system-hero"><div class="system-hero-mark"><span></span><span></span><span></span><span></span></div><div><div class="card-label">PRODUCT</div><h3>Windows Horizon</h3><p>Browser-based desktop concept · Preview build 01</p></div></div>
+            <div class="content-section-head"><div><h3>Session details</h3><p>Information your browser makes available to this page.</p></div></div>
+            <div class="details-list">
+              <div class="detail-row"><span>Browser</span><strong id="browserName">Detecting…</strong></div>
+              <div class="detail-row"><span>Platform</span><strong id="platformName">Detecting…</strong></div>
+              <div class="detail-row"><span>Viewport</span><strong id="systemResolution">Detecting…</strong></div>
+              <div class="detail-row"><span>Language</span><strong id="languageName">Detecting…</strong></div>
+              <div class="detail-row"><span>Connection</span><strong id="connectionName">Checking…</strong></div>
+              <div class="detail-row"><span>Interface version</span><strong>01.2026</strong></div>
+            </div>
+            <div class="notice-card"><div class="notice-icon"><svg><use href="#i-info"/></svg></div><div><strong>Not a real operating system</strong><p>Horizon runs as a normal website in your browser. It does not access private hardware metrics or make changes to your computer.</p></div></div>
+          </section>
+        </div>
+      </div>
+      <footer class="window-statusbar"><span><i class="status-dot"></i> Horizon preview</span><span>Designed for the web <b>·</b> No system changes</span></footer>
+    </section>
+
+    <section class="start-menu floating-panel" id="startMenu" hidden aria-label="Start menu">
+      <div class="start-search"><svg><use href="#i-search"/></svg><input id="startSearch" type="search" placeholder="Search this preview"></div>
+      <div class="start-welcome"><div class="start-avatar">H</div><div><strong>Welcome to Horizon</strong><span>Your desktop, your way.</span></div></div>
+      <div class="start-section-label"><span>GET STARTED</span><span class="start-pill">1 SHORTCUT</span></div>
+      <button class="start-shortcut" id="startSettings"><span class="shortcut-icon"><svg><use href="#i-settings"/></svg></span><span><strong>Settings</strong><small>Personalize your desktop</small></span><svg class="shortcut-arrow"><use href="#i-chevron"/></svg></button>
+      <div class="start-empty"><span class="empty-line"></span><span>No extra apps or games are included.</span></div>
+      <div class="start-footer"><span class="start-profile"><span class="tiny-avatar">H</span> Horizon user</span><span class="preview-badge">WEB PREVIEW</span></div>
+    </section>
+
+    <section class="quick-panel floating-panel" id="quickPanel" hidden aria-label="Quick controls">
+      <div class="quick-panel-head"><div><strong>Quick controls</strong><span>Preview only</span></div><button id="closeQuickPanel" aria-label="Close quick controls">×</button></div>
+      <div class="quick-grid">
+        <button class="quick-toggle active" data-quick-toggle="wifi" aria-pressed="true"><span><svg><use href="#i-wifi"/></svg></span><strong>Network</strong><small>Visual toggle</small></button>
+        <button class="quick-toggle" data-quick-toggle="bluetooth" aria-pressed="false"><span><svg><use href="#i-bluetooth"/></svg></span><strong>Bluetooth</strong><small>Visual toggle</small></button>
+        <button class="quick-toggle active" data-quick-toggle="focus" aria-pressed="true"><span><svg><use href="#i-moon"/></svg></span><strong>Focus</strong><small>Visual toggle</small></button>
+        <button class="quick-toggle" data-quick-toggle="night" aria-pressed="false"><span><svg><use href="#i-sun"/></svg></span><strong>Night light</strong><small>Visual toggle</small></button>
+      </div>
+      <div class="quick-theme-row"><div><strong>Appearance</strong><span>Change page theme</span></div><button id="quickTheme"><svg><use href="#i-moon"/></svg><span>Dark</span></button></div>
+      <div class="quick-panel-note">These controls only change their appearance here. They do not control your computer.</div>
+    </section>
+
+    <div class="desktop-toast" id="desktopToast" role="status" aria-live="polite"></div>
+
+    <footer class="taskbar">
+      <div class="taskbar-left">
+        <button class="taskbar-start" id="startButton" aria-label="Open Start menu" aria-expanded="false"><svg><use href="#i-windows"/></svg></button>
+        <span class="taskbar-separator"></span>
+        <button class="taskbar-app active" id="settingsLauncher" aria-label="Open Settings"><span class="taskbar-app-icon"><svg><use href="#i-settings"/></svg></span><span>Settings</span></button>
+      </div>
+      <div class="taskbar-tray">
+        <button class="tray-button" id="quickSettingsButton" aria-label="Open quick controls" aria-expanded="false"><svg><use href="#i-wifi"/></svg><svg><use href="#i-volume"/></svg><svg><use href="#i-battery"/></svg></button>
+        <button class="taskbar-clock" id="clockButton" aria-label="Current date and time"><span id="taskbarClock">12:38 PM</span><span id="taskbarDate">12/14/2026</span></button>
+      </div>
+    </footer>
+  </main>
+  <script src="app.js" defer></script>
+</body>
+</html>
