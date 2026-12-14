@@ -420,3 +420,146 @@ body[data-theme="light"] .explorer-item:hover{background:#2f5b8610}
 .care-disclaimer p{font-size:8px;line-height:1.55;color:var(--muted);margin:4px 0 0}
 body[data-theme="light"] .care-card,body[data-theme="light"] .care-disclaimer{background:#ffffff62}
 @media(max-width:600px){.care-hero{min-height:150px;padding:15px 13px;gap:11px}.care-hero-icon{width:32px;height:32px}.care-hero-icon svg{width:17px;height:17px}.care-hero h3{font-size:20px}.care-hero p{font-size:8px}.care-hero-orbit{right:-70px}.care-checklist{grid-template-columns:1fr}.care-card{min-height:0}.care-protection-grid{grid-template-columns:1fr 1fr;gap:9px 7px}.care-count{font-size:7px}}
+
+
+/* Windows 11-style desktop shell: the post-boot view follows the supplied reference. */
+.desktop{
+  --win-blue:#0078d4;
+  background:
+    radial-gradient(ellipse 38% 34% at 49% 8%,#1644c4 0%,#0d2e91 38%,transparent 72%),
+    radial-gradient(ellipse 58% 57% at 38% 65%,#0759ed 0%,#0635bc 32%,transparent 72%),
+    radial-gradient(ellipse 42% 40% at 87% 92%,#020a2d 0%,#06164b 48%,transparent 78%),
+    linear-gradient(135deg,#03152e 0%,#061a3a 48%,#020b23 100%);
+  color:#f7f8fc;
+}
+.desktop:after{z-index:0;background:linear-gradient(110deg,#020c2470,transparent 50%,#02091d22);pointer-events:none}
+.wallpaper-glow,.wallpaper-ribbon,.desktop-topline{display:none!important}
+.desktop:before{
+  content:"";position:absolute;z-index:0;pointer-events:none;
+  width:min(78vw,1040px);height:min(62vw,720px);left:14%;top:13%;
+  border-radius:49% 51% 58% 42% / 42% 38% 62% 58%;
+  transform:rotate(-28deg) skewX(-9deg);
+  background:
+    radial-gradient(ellipse at 28% 28%,#69b9ff 0%,#2d82ff 10%,transparent 36%),
+    linear-gradient(148deg,#187aff 0%,#0750ec 31%,#062c9f 61%,#020c36 100%);
+  box-shadow:inset 18px 22px 50px #8dcaff8c,inset -34px -38px 76px #010a35cc,0 14px 70px #00165c90;
+  filter:saturate(1.18);
+}
+.desktop .wallpaper-glow.glow-one{display:block!important;z-index:0;right:-5%;top:-25%;width:60vw;height:60vw;min-width:450px;min-height:450px;border-color:#6eaaff24;box-shadow:inset 0 0 90px #84bfff1e,0 0 0 45px #ffffff04,0 0 0 110px #ffffff03}
+.desktop .wallpaper-glow.glow-two{display:block!important;z-index:0;left:10%;bottom:-48%;width:68vw;height:68vw;min-width:480px;min-height:480px;border-color:#76bfff30;box-shadow:inset 0 0 100px #9ecfff24,0 0 0 50px #ffffff04}
+.desktop .wallpaper-ribbon{display:block!important;z-index:0;width:90vw;height:36vw;left:18%;top:38%;border-radius:50%;border:1px solid #85caff36;transform:rotate(-25deg);box-shadow:0 0 0 25px #ffffff05,0 0 0 80px #ffffff04,0 0 0 155px #ffffff03}
+.desktop-icons{position:absolute;z-index:2;left:3px;top:4px;bottom:54px;width:76px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.desktop-icon{width:72px;height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;border:1px solid transparent;border-radius:4px;background:transparent;color:#fff;font-size:10px;line-height:1.2;text-align:center;text-shadow:0 1px 3px #000b;cursor:default}
+.desktop-icon:hover,.desktop-icon.selected{background:#80bfff30;border-color:#c2e4ff50}
+.desktop-icon-picture{width:34px;height:34px;display:grid;place-items:center;position:relative}
+.desktop-icon-picture svg{width:30px;height:30px}
+.bin-icon{color:#eaf5ff;filter:drop-shadow(0 2px 2px #0008)}
+.edge-logo{display:block;position:relative;width:30px;height:30px;flex:none;border-radius:50%;background:conic-gradient(from 215deg,#0ab4ac 0deg,#35d0a4 90deg,#178be0 170deg,#1464ce 245deg,#0ab4ac 360deg);box-shadow:inset 0 -3px 5px #004a9b70}
+.edge-logo:before{content:"";position:absolute;left:5px;top:12px;width:21px;height:12px;border-radius:50% 50% 55% 45%;background:linear-gradient(120deg,#0b73d7,#00b5a7);transform:rotate(-18deg)}
+.edge-logo:after{content:"";position:absolute;left:9px;top:15px;width:15px;height:5px;border-radius:50%;background:#d8fff7}
+.firefox-logo{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#ffe8a4;font-size:20px;font-weight:900;background:radial-gradient(circle at 65% 68%,#6934dd 0 22%,#bd36a8 45%,#ff7b22 70%,#ffc34f 100%);box-shadow:inset 0 -2px 5px #6d1b74}
+.skype-logo{width:31px;height:31px;border-radius:42%;display:grid;place-items:center;background:#08a9e5;color:white;font-size:23px;font-weight:700;box-shadow:0 2px 6px #00184c80}
+.settings-window{z-index:5}
+.system-window{z-index:4}
+.floating-panel{background:rgba(39,45,61,.91);border:1px solid rgba(255,255,255,.13);box-shadow:0 24px 70px #0008;backdrop-filter:blur(34px) saturate(1.35);color:#f8f9fc}
+.start-menu{
+  position:absolute;z-index:8;left:50%;bottom:53px;transform:translateX(-50%);
+  width:min(472px,calc(100vw - 22px));height:min(535px,calc(100vh - 66px));
+  min-height:390px;border-radius:9px;overflow:hidden;display:flex;flex-direction:column;
+  background:rgba(38,44,61,.92);border:1px solid rgba(255,255,255,.13);
+  box-shadow:0 20px 65px #0009;backdrop-filter:blur(36px) saturate(1.35);
+}
+.start-search{height:38px;flex:none;margin:23px 23px 19px;display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid #6b7890;border-bottom:2px solid #31a6f4;border-radius:5px;background:#151b2a;color:#e7ecf4}
+.start-search svg{width:16px;height:16px;color:#cbd5e3}
+.start-search input{border:0;outline:0!important;box-shadow:none!important;background:transparent;color:#fff;width:100%;font-size:12px}
+.start-search input::placeholder{color:#c5cbd6;opacity:1}
+.start-menu-main{padding:0 27px 13px;overflow:auto;scrollbar-width:thin;flex:1}
+.start-section-heading,.recommended-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 15px;padding:0 1px}
+.start-section-heading strong,.recommended-heading strong{font-size:12px;font-weight:650}
+.all-apps-button,.recommended-heading button{display:flex;align-items:center;gap:6px;border:0;border-radius:4px;background:#ffffff0c;color:#dfe5f0;padding:5px 8px;font-size:10px;cursor:pointer}
+.all-apps-button:hover,.recommended-heading button:hover{background:#ffffff20}
+.all-apps-button svg,.recommended-heading button svg{width:10px;height:10px}
+.pinned-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));row-gap:8px;column-gap:3px}
+.pinned-app{height:62px;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid transparent;border-radius:5px;background:transparent;color:#edf1f8;font-size:9px;cursor:pointer}
+.pinned-app:hover{background:#ffffff14;border-color:#ffffff12}
+.pinned-app>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pinned-icon{width:27px;height:27px;display:grid;place-items:center;position:relative;flex:none}
+.pinned-icon.edge-logo{width:26px;height:26px}
+.mail-logo{border-radius:3px;background:linear-gradient(145deg,#36b4ec,#0874c8);box-shadow:0 1px 3px #0006}
+.mail-logo:before{content:"";width:17px;height:11px;border:2px solid #e7f8ff;border-top:0;transform:translateY(-1px);clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);background:linear-gradient(35deg,transparent 46%,#e7f8ff 48% 53%,transparent 55%)}
+.calendar-logo{border-radius:4px;background:#1899d4;color:white;font-size:10px;border:1px solid #a8ddf5}
+.calendar-logo:before{content:"";position:absolute;top:5px;left:0;right:0;border-top:2px solid #e4f6ff}
+.calendar-logo b{font-size:10px;margin-top:7px}
+.store-logo{border-radius:4px;background:#f4f6f8;color:#1593d2;font-size:22px;font-weight:800;box-shadow:0 1px 3px #0007}
+.photos-logo{border-radius:4px;background:linear-gradient(145deg,#1589df,#7c5bd5);overflow:hidden}
+.photos-logo:before{content:"";position:absolute;bottom:4px;left:4px;width:20px;height:11px;background:#d6f4ff;clip-path:polygon(0 100%,40% 15%,60% 55%,75% 32%,100% 100%)}
+.photos-logo:after{content:"";position:absolute;right:4px;top:4px;width:5px;height:5px;border-radius:50%;background:#ffe37a}
+.gear-logo{color:#e8edf5}.gear-logo svg{width:25px;height:25px}
+.calculator-logo{border-radius:3px;background:#aebbc9;color:#26394b;font-size:21px;box-shadow:inset 0 0 0 2px #718399}
+.clock-logo{border:2px solid #dce3e9;border-radius:50%;background:#273547;color:#f0f3f8;font-size:23px;line-height:1}
+.notepad-logo{border-radius:3px;background:#2ab5cb;color:#075879;font-size:22px;box-shadow:inset 0 -5px #168eab}
+.paint-logo{font-size:20px}
+.explorer-logo{position:relative;width:27px;height:22px;border-radius:3px;background:linear-gradient(#f6c94d 0 35%,#e7a91e 36%);box-shadow:0 1px 3px #0007}
+.explorer-logo:before{content:"";position:absolute;left:2px;top:-4px;width:11px;height:7px;border-radius:3px 3px 0 0;background:#f5ce69}
+.explorer-logo i{position:absolute;left:0;right:0;bottom:0;height:13px;border-radius:3px;background:linear-gradient(#ffda72,#eba91d)}
+.movies-logo{border-radius:4px;background:linear-gradient(145deg,#18a9de,#1558c4);color:white;font-size:14px}
+.tips-logo{border-radius:50%;background:#f2ce45;color:#fff3a8;font-size:23px;box-shadow:inset 0 0 0 7px #fff2}
+.recommended-heading{margin:25px 0 10px}
+.recommended-heading button{padding:5px 8px}
+.recommended-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;row-gap:3px}
+.recommended-item{min-width:0;height:39px;display:flex;align-items:center;gap:10px;padding:4px 5px;border:1px solid transparent;border-radius:5px;text-align:left;background:transparent;color:#edf1f8;cursor:pointer}
+.recommended-item:hover{background:#ffffff13}
+.recommend-icon{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:3px;font-size:15px;font-weight:700;background:#e8eff9;color:#2276b9}
+.word-recommend{background:linear-gradient(90deg,#fff 0 25%,#e9f0fb 25%);color:#1678c9;border-left:3px solid #238bd1}
+.one-note-recommend{background:#5b3ab0;color:white;border-left:3px solid #9d7de8}
+.skype-recommend{background:#03a9e7;color:#fff;border-radius:50%}
+.recommended-item span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.recommended-item b{font-size:9px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recommended-item small{font-size:8px;color:#bac4d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.start-footer{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 25px;border-top:1px solid #ffffff13;background:#151d31a8}
+.start-profile{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:#f4f6fb;font-size:10px;cursor:pointer}
+.start-avatar{width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#d9e5f4,#6f89ae);color:#203954;font-weight:700}
+.start-profile strong{font-size:10px;font-weight:500}
+.start-power{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:#dfe7f2;cursor:pointer}
+.start-power:hover{background:#ffffff20}.start-power svg{width:16px;height:16px}
+.taskbar{position:absolute;z-index:10;left:0;right:0;bottom:0;height:43px;display:flex;align-items:center;justify-content:center;padding:0 12px;background:rgba(18,25,42,.72);border-top:1px solid #ffffff21;backdrop-filter:blur(28px) saturate(1.4)}
+.taskbar-centered{height:100%;display:flex;align-items:center;justify-content:center;gap:4px}
+.taskbar-start,.taskbar-utility,.taskbar-app{width:35px;height:35px;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:#f0f5fd;cursor:pointer;position:relative}
+.taskbar-start:hover,.taskbar-utility:hover,.taskbar-app:hover{background:#ffffff1a}
+.taskbar-start svg{width:21px;height:21px;color:#60bfff}
+.taskbar-utility svg{width:18px;height:18px}
+.task-view-icon span{display:flex;gap:2px;width:18px;height:16px;position:relative}.task-view-icon i{width:12px;height:12px;border:2px solid #d5e6fa;border-radius:2px}.task-view-icon i+ i{position:absolute;right:0;bottom:0;background:#80b5e4}
+.widgets-icon span{font-size:18px;color:#78b9ff}
+.chat-icon span{font-size:13px;letter-spacing:1px;padding:3px 5px;border-radius:8px;background:#a881ec;color:#fff;box-shadow:0 2px 5px #0008}
+.taskbar-app-icon svg{width:20px;height:20px}
+.taskbar-app.active:after,.taskbar-utility:after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px;background:#69baff;opacity:0}
+.taskbar-app.active:after{opacity:1}
+.taskbar-tray{position:absolute;right:10px;top:0;height:100%;display:flex;align-items:center;gap:6px}
+.tray-button{height:32px;display:flex;align-items:center;gap:5px;padding:0 6px;border:0;border-radius:5px;background:transparent;color:#f2f6fc;cursor:pointer}
+.tray-button:hover,.taskbar-clock:hover{background:#ffffff18}
+.tray-button svg{width:13px;height:13px}
+.taskbar-clock{height:36px;min-width:62px;padding:3px 7px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;border:0;border-radius:4px;background:transparent;color:#f4f7fb;cursor:pointer}
+.taskbar-clock span:first-child{font-size:9px}.taskbar-clock span:last-child{font-size:8px;color:#e0e8f4}
+.desktop-toast{z-index:12;bottom:57px}
+.quick-panel{z-index:9;right:12px;bottom:51px;left:auto;top:auto}
+@media(max-width:700px){
+  .start-menu{height:min(535px,calc(100vh - 66px));}
+  .start-menu-main{padding-left:16px;padding-right:16px}
+  .start-search{margin:14px 15px 14px}
+  .pinned-grid{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:5px}
+  .pinned-app{height:58px;font-size:8px}
+  .recommended-grid{grid-template-columns:1fr}
+  .recommended-item:nth-child(n+5){display:none}
+  .taskbar-tray{right:4px}.taskbar-centered{transform:translateX(-24px)}
+  .taskbar-centered .taskbar-utility[data-taskbar-action="Widgets"]{display:none}
+}
+@media(max-width:420px){
+  .taskbar-centered{gap:0;transform:translateX(-35px)}
+  .taskbar-start,.taskbar-utility,.taskbar-app{width:30px}
+  .taskbar-tray .tray-button{gap:2px;padding:0 3px}
+  .taskbar-tray .tray-button svg{width:11px}
+  .start-search{margin:12px 12px 13px}
+  .start-menu-main{padding-left:10px;padding-right:10px}
+  .pinned-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .recommended-item:nth-child(n+4){display:none}
+}
