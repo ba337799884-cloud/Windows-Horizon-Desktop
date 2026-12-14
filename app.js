@@ -3,19 +3,19 @@
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const bootScreen = $$('#bootScreen');
-  const lockScreen = $$('#lockScreen');
-  const desktop = $$('#desktop');
-  const settingsWindow = $$('#settingsWindow');
-  const systemWindow = $$('#systemWindow');
-  const systemWindowContent = $$('#systemWindowContent');
-  const filePreviewWindow = $$('#filePreviewWindow');
-  const filePreviewBody = $$('#filePreviewBody');
-  const localFileInput = $$('#localFileInput');
-  const localFolderInput = $$('#localFolderInput');
-  const startMenu = $$('#startMenu');
-  const quickPanel = $$('#quickPanel');
-  const toast = $$('#desktopToast');
+  const bootScreen = $('#bootScreen');
+  const lockScreen = $('#lockScreen');
+  const desktop = $('#desktop');
+  const settingsWindow = $('#settingsWindow');
+  const systemWindow = $('#systemWindow');
+  const systemWindowContent = $('#systemWindowContent');
+  const filePreviewWindow = $('#filePreviewWindow');
+  const filePreviewBody = $('#filePreviewBody');
+  const localFileInput = $('#localFileInput');
+  const localFolderInput = $('#localFolderInput');
+  const startMenu = $('#startMenu');
+  const quickPanel = $('#quickPanel');
+  const toast = $('#desktopToast');
   let toastTimer = 0;
   let clockTimer = 0;
   let nextWindowZ = 20;
@@ -40,10 +40,10 @@
     const shortTime = new Intl.DateTimeFormat(undefined, {hour:'2-digit', minute:'2-digit'}).format(now);
     const date = new Intl.DateTimeFormat(undefined, {month:'numeric', day:'numeric', year:'numeric'}).format(now);
     const longDate = new Intl.DateTimeFormat(undefined, {weekday:'long', month:'long', day:'numeric'}).format(now);
-    $$('#taskbarClock').textContent = time;
-    $$('#taskbarDate').textContent = date;
-    $$('#lockTime').textContent = shortTime;
-    $$('#lockDate').textContent = longDate;
+    $('#taskbarClock').textContent = time;
+    $('#taskbarDate').textContent = date;
+    $('#lockTime').textContent = shortTime;
+    $('#lockDate').textContent = longDate;
   }
 
   function browserLabel() {
@@ -58,14 +58,14 @@
 
   function updateSessionDetails() {
     const size = window.innerWidth + ' × ' + window.innerHeight + ' px';
-    $$('#overviewResolution').textContent = window.innerWidth + ' × ' + window.innerHeight;
-    $$('#displayResolution').textContent = size;
-    $$('#systemResolution').textContent = size;
-    $$('#browserName').textContent = browserLabel();
-    $$('#platformName').textContent = navigator.platform || 'Not provided by browser';
-    $$('#languageName').textContent = navigator.language || 'Not provided';
-    $$('#connectionName').textContent = navigator.onLine ? 'Browser reports online' : 'Browser reports offline';
-    $$('#motionPreference').textContent = reduceMotion ? 'Reduced motion on' : 'Default motion';
+    $('#overviewResolution').textContent = window.innerWidth + ' × ' + window.innerHeight;
+    $('#displayResolution').textContent = size;
+    $('#systemResolution').textContent = size;
+    $('#browserName').textContent = browserLabel();
+    $('#platformName').textContent = navigator.platform || 'Not provided by browser';
+    $('#languageName').textContent = navigator.language || 'Not provided';
+    $('#connectionName').textContent = navigator.onLine ? 'Browser reports online' : 'Browser reports offline';
+    $('#motionPreference').textContent = reduceMotion ? 'Reduced motion on' : 'Default motion';
   }
 
   function openDesktop() {
@@ -74,11 +74,11 @@
     updateClock();
     updateSessionDetails();
     startMenu.hidden = false;
-    $$('#startButton').setAttribute('aria-expanded', 'true');
+    $('#startButton').setAttribute('aria-expanded', 'true');
   }
 
   window.setTimeout(() => {
-    $$('#bootMessage').textContent = 'Preparing your workspace';
+    $('#bootMessage').textContent = 'Preparing your workspace';
     bootScreen.classList.add('boot-leave');
     window.setTimeout(() => {
       bootScreen.hidden = true;
@@ -86,26 +86,26 @@
     }, reduceMotion ? 40 : 320);
   }, reduceMotion ? 250 : 2300);
 
-  $$('#enterDesktop').addEventListener('click', openDesktop);
-  $$('#settingsLauncher').addEventListener('click', () => {
+  $('#enterDesktop').addEventListener('click', openDesktop);
+  $('#settingsLauncher').addEventListener('click', () => {
     closeFlyouts();
     const alreadyVisible = !settingsWindow.hidden && !settingsWindow.classList.contains('minimized');
     if (alreadyVisible) {
       settingsWindow.classList.add('minimized');
-      $$('#settingsLauncher').classList.remove('active');
+      $('#settingsLauncher').classList.remove('active');
     } else {
       setWindowVisible(true);
     }
   });
 
-  $$('#explorerLauncher').addEventListener('click', () => {
+  $('#explorerLauncher').addEventListener('click', () => {
     const alreadyVisible = !systemWindow.hidden && !systemWindow.classList.contains('minimized');
     if (alreadyVisible) {
       systemWindow.classList.add('minimized');
-      $$('#explorerLauncher').classList.remove('active');
+      $('#explorerLauncher').classList.remove('active');
     } else {
       openSystemWindow(currentExplorerView === 'selected-files' ? 'selected-files' : 'this-pc');
-      $$('#explorerLauncher').classList.add('active');
+      $('#explorerLauncher').classList.add('active');
     }
   });
 
@@ -113,11 +113,11 @@
     if (visible) {
       restoreWindow(settingsWindow);
       startMenu.hidden = true;
-      $$('#startButton').setAttribute('aria-expanded', 'false');
-      $$('#settingsLauncher').classList.add('active');
+      $('#startButton').setAttribute('aria-expanded', 'false');
+      $('#settingsLauncher').classList.add('active');
     } else {
       settingsWindow.classList.add('minimized');
-      $$('#settingsLauncher').classList.remove('active');
+      $('#settingsLauncher').classList.remove('active');
     }
   }
 
@@ -168,7 +168,7 @@
       if (oldUrl) URL.revokeObjectURL(oldUrl);
       delete element.dataset.objectUrl;
       activeObjectUrls.clear();
-      $$('#viewerLauncher').hidden = true;
+      $('#viewerLauncher').hidden = true;
     }
   }
 
@@ -193,8 +193,8 @@
   function renderSelectedFiles(files, sourceLabel) {
     explorerFiles = Array.from(files || []);
     currentExplorerView = 'selected-files';
-    $$('#systemWindowTitle').textContent = sourceLabel || 'Selected files';
-    $$('#systemBreadcrumb').textContent = sourceLabel || 'Selected files';
+    $('#systemWindowTitle').textContent = sourceLabel || 'Selected files';
+    $('#systemBreadcrumb').textContent = sourceLabel || 'Selected files';
     systemWindowContent.replaceChildren();
     const heading = document.createElement('div');
     heading.className = 'explorer-section-title';
@@ -215,14 +215,14 @@
       });
       systemWindowContent.appendChild(grid);
     }
-    $$('#systemWindowStatus').textContent = explorerFiles.length + ' selected item' + (explorerFiles.length === 1 ? '' : 's');
+    $('#systemWindowStatus').textContent = explorerFiles.length + ' selected item' + (explorerFiles.length === 1 ? '' : 's');
     focusWindow(systemWindow);
   }
 
   function openFilePreview(file) {
     if (!file) return;
     selectedExplorerFile = file;
-    $$('#filePreviewTitle').textContent = file.name;
+    $('#filePreviewTitle').textContent = file.name;
     filePreviewBody.replaceChildren();
     const previousUrl = filePreviewWindow.dataset.objectUrl;
     if (previousUrl) URL.revokeObjectURL(previousUrl);
@@ -270,7 +270,7 @@
       filePreviewBody.appendChild(message);
     }
     restoreWindow(filePreviewWindow);
-    $$('#viewerLauncher').hidden = false;
+    $('#viewerLauncher').hidden = false;
   }
 
   function beginWindowDrag(element, handle) {
@@ -325,39 +325,39 @@
   function openSystemWindow(view) {
     closeFlyouts();
     restoreWindow(systemWindow);
-    $$('#explorerLauncher').classList.add('active');
+    $('#explorerLauncher').classList.add('active');
     currentExplorerView = view;
     const title = view === 'recycle-bin' ? 'Recycle Bin' : view === 'this-pc' ? 'This PC' : view;
-    $$('#systemWindowTitle').textContent = title;
-    $$('#systemBreadcrumb').textContent = title;
-    $$('#systemWindowStatus').textContent = title;
+    $('#systemWindowTitle').textContent = title;
+    $('#systemBreadcrumb').textContent = title;
+    $('#systemWindowStatus').textContent = title;
     if (view === 'this-pc') {
       systemWindowContent.innerHTML =
         '<div class="explorer-section-title">Folders</div><div class="explorer-items">' + folderNames.map(folderTile).join('') + '</div>' +
         '<div class="explorer-section-title drive-heading">Devices and drives</div>' +
         '<div class="drive-tile"><span class="drive-picture"><svg><use href="#i-drive"/></svg></span><div class="drive-copy"><strong>Local files</strong><span>Choose a folder or files from your device</span><div class="drive-meter"><i></i></div></div></div>' +
         '<div class="explorer-help">Use <b>Open files</b> or <b>Open folder</b> to browse files that you choose to share with this website.</div>';
-      $$('#systemWindowStatus').textContent = 'This PC · Browser file access';
+      $('#systemWindowStatus').textContent = 'This PC · Browser file access';
     } else if (view === 'recycle-bin') {
       systemWindowContent.innerHTML =
         '<div class="recycle-empty"><span class="recycle-empty-icon"><svg><use href="#i-trash"/></svg></span><h3>Recycle Bin preview</h3><p>This preview cannot view or restore items in your real Windows Recycle Bin.</p></div>';
-      $$('#systemWindowStatus').textContent = 'Preview only';
+      $('#systemWindowStatus').textContent = 'Preview only';
     } else if (folderNames.includes(view)) {
       systemWindowContent.innerHTML =
         '<div class="explorer-section-title">' + escapeHtml(view) + '</div>' +
         '<div class="recycle-empty folder-empty"><span class="recycle-empty-icon"><svg><use href="#i-folder"/></svg></span><h3>Choose a folder to open it</h3><p>Click Open folder above, then select ' + escapeHtml(view) + ' in the file picker. The browser will only share the folder you select.</p></div>';
-      $$('#systemWindowStatus').textContent = 'Folder picker required';
+      $('#systemWindowStatus').textContent = 'Folder picker required';
     } else if (view === 'selected-files') {
       renderSelectedFiles(explorerFiles, 'Selected files');
     }
   }
 
-  $$('#desktopIcons').addEventListener('click', event => {
+  $('#desktopIcons').addEventListener('click', event => {
     const icon = event.target.closest('[data-desktop-item]');
     if (!icon) return;
     $$('.desktop-icon').forEach(item => item.classList.toggle('selected', item === icon));
   });
-  $$('#desktopIcons').addEventListener('dblclick', event => {
+  $('#desktopIcons').addEventListener('dblclick', event => {
     const icon = event.target.closest('[data-desktop-item]');
     if (!icon) return;
     if (icon.dataset.desktopItem === 'settings') {
@@ -368,7 +368,7 @@
       showToast(icon.dataset.desktopItem + ' is shown as a desktop icon in this preview.');
     }
   });
-  $$('#desktopIcons').addEventListener('keydown', event => {
+  $('#desktopIcons').addEventListener('keydown', event => {
     if (event.key !== 'Enter') return;
     const icon = event.target.closest('[data-desktop-item]');
     if (!icon) return;
@@ -390,8 +390,8 @@
     if (folder) openSystemWindow(folder.dataset.folderName);
     if (fileItem) openFilePreview(explorerFiles[Number(fileItem.dataset.fileIndex)]);
   });
-  $$('#systemBack').addEventListener('click', () => openSystemWindow('this-pc'));
-  $$('#systemForward').addEventListener('click', () => showToast('No next location in this preview.'));
+  $('#systemBack').addEventListener('click', () => openSystemWindow('this-pc'));
+  $('#systemForward').addEventListener('click', () => showToast('No next location in this preview.'));
   $$('[data-system-action]').forEach(button => {
     button.addEventListener('click', () => {
       const action = button.dataset.systemAction;
@@ -404,8 +404,8 @@
   function closeFlyouts() {
     startMenu.hidden = true;
     quickPanel.hidden = true;
-    $$('#startButton').setAttribute('aria-expanded', 'false');
-    $$('#quickSettingsButton').setAttribute('aria-expanded', 'false');
+    $('#startButton').setAttribute('aria-expanded', 'false');
+    $('#quickSettingsButton').setAttribute('aria-expanded', 'false');
   }
 
   function navigate(section) {
@@ -420,10 +420,10 @@
     });
     setWindowVisible(true);
     closeFlyouts();
-    $$('#settingsContent').scrollTop = 0;
+    $('#settingsContent').scrollTop = 0;
   }
 
-  $$('#sectionNav').addEventListener('click', event => {
+  $('#sectionNav').addEventListener('click', event => {
     const button = event.target.closest('[data-section]');
     if (button) navigate(button.dataset.section);
   });
@@ -437,19 +437,19 @@
       if (action === 'maximize') toggleWindowMaximize(settingsWindow, button);
       if (action === 'close') {
         closeWindow(settingsWindow);
-        $$('#settingsLauncher').classList.remove('active');
+        $('#settingsLauncher').classList.remove('active');
       }
     });
   });
 
-  $$('#startButton').addEventListener('click', () => {
+  $('#startButton').addEventListener('click', () => {
     const willOpen = startMenu.hidden;
     closeFlyouts();
     startMenu.hidden = !willOpen;
-    $$('#startButton').setAttribute('aria-expanded', String(willOpen));
+    $('#startButton').setAttribute('aria-expanded', String(willOpen));
   });
 
-  $$('#startSettings').addEventListener('click', () => {
+  $('#startSettings').addEventListener('click', () => {
     navigate('overview');
     setWindowVisible(true);
   });
@@ -460,7 +460,7 @@
     const action = event.target.closest('[data-start-action]');
     if (app && app.dataset.startApp === 'File Explorer') {
       openSystemWindow('this-pc');
-      $$('#explorerLauncher').classList.add('active');
+      $('#explorerLauncher').classList.add('active');
     } else if (app && app.dataset.startApp === 'Settings') {
       setWindowVisible(true);
       navigate('overview');
@@ -473,13 +473,13 @@
     showToast(button.dataset.taskbarAction + ' is shown for desktop styling only.');
   }));
 
-  $$('#quickSettingsButton').addEventListener('click', () => {
+  $('#quickSettingsButton').addEventListener('click', () => {
     const willOpen = quickPanel.hidden;
     closeFlyouts();
     quickPanel.hidden = !willOpen;
-    $$('#quickSettingsButton').setAttribute('aria-expanded', String(willOpen));
+    $('#quickSettingsButton').setAttribute('aria-expanded', String(willOpen));
   });
-  $$('#closeQuickPanel').addEventListener('click', closeFlyouts);
+  $('#closeQuickPanel').addEventListener('click', closeFlyouts);
 
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') closeFlyouts();
@@ -496,13 +496,13 @@
   });
 
   document.addEventListener('pointerdown', event => {
-    if (!startMenu.hidden && !startMenu.contains(event.target) && !$$('#startButton').contains(event.target)) {
+    if (!startMenu.hidden && !startMenu.contains(event.target) && !$('#startButton').contains(event.target)) {
       startMenu.hidden = true;
-      $$('#startButton').setAttribute('aria-expanded', 'false');
+      $('#startButton').setAttribute('aria-expanded', 'false');
     }
-    if (!quickPanel.hidden && !quickPanel.contains(event.target) && !$$('#quickSettingsButton').contains(event.target)) {
+    if (!quickPanel.hidden && !quickPanel.contains(event.target) && !$('#quickSettingsButton').contains(event.target)) {
       quickPanel.hidden = true;
-      $$('#quickSettingsButton').setAttribute('aria-expanded', 'false');
+      $('#quickSettingsButton').setAttribute('aria-expanded', 'false');
     }
   });
 
@@ -510,12 +510,12 @@
     document.body.dataset.theme = theme;
     $$('[data-theme-choice]').forEach(button => button.classList.toggle('selected', button.dataset.themeChoice === theme));
     const themeName = theme === 'dark' ? 'Dark' : 'Light';
-    $$('#quickTheme').querySelector('span').textContent = themeName;
-    $$('#quickTheme').querySelector('svg use').setAttribute('href', theme === 'dark' ? '#i-moon' : '#i-sun');
+    $('#quickTheme').querySelector('span').textContent = themeName;
+    $('#quickTheme').querySelector('svg use').setAttribute('href', theme === 'dark' ? '#i-moon' : '#i-sun');
   }
 
   $$('[data-theme-choice]').forEach(button => button.addEventListener('click', () => setTheme(button.dataset.themeChoice)));
-  $$('#quickTheme').addEventListener('click', () => setTheme(document.body.dataset.theme === 'dark' ? 'light' : 'dark'));
+  $('#quickTheme').addEventListener('click', () => setTheme(document.body.dataset.theme === 'dark' ? 'light' : 'dark'));
 
   $$('[data-accent]').forEach(button => {
     button.addEventListener('click', () => {
@@ -545,7 +545,7 @@
     });
   });
 
-  $$('#motionToggle').addEventListener('change', event => {
+  $('#motionToggle').addEventListener('change', event => {
     document.body.classList.toggle('reduce-motion', !event.target.checked);
     showToast(event.target.checked ? 'Interface motion enabled.' : 'Interface motion reduced.');
   });
@@ -563,11 +563,11 @@
     else showToast('No matching setting in this preview.');
   }
 
-  $$('#settingsSearch').addEventListener('keydown', event => {
+  $('#settingsSearch').addEventListener('keydown', event => {
     if (event.key === 'Enter') searchSettings(event.currentTarget.value);
     if (event.key === 'Escape') event.currentTarget.value = '';
   });
-  $$('#startSearch').addEventListener('keydown', event => {
+  $('#startSearch').addEventListener('keydown', event => {
     if (event.key === 'Enter') {
       const query = event.currentTarget.value.trim().toLowerCase();
       if (!query || query.includes('setting') || query.includes('personal')) navigate('personalize');
@@ -576,16 +576,16 @@
     }
   });
 
-  $$('#clockButton').addEventListener('click', () => showToast(new Intl.DateTimeFormat(undefined, {dateStyle:'full', timeStyle:'short'}).format(new Date())));
-  $$('#motionPreference').textContent = reduceMotion ? 'Reduced motion on' : 'Default motion';
+  $('#clockButton').addEventListener('click', () => showToast(new Intl.DateTimeFormat(undefined, {dateStyle:'full', timeStyle:'short'}).format(new Date())));
+  $('#motionPreference').textContent = reduceMotion ? 'Reduced motion on' : 'Default motion';
 
-  const careChecklist = $$('#careChecklist');
+  const careChecklist = $('#careChecklist');
   if (careChecklist) {
-    const careChecks = $('[data-care-check]', careChecklist);
+    const careChecks = $$('[data-care-check]', careChecklist);
     const updateCareProgress = () => {
       const completed = careChecks.filter(check => check.checked).length;
-      $$('#careCount').textContent = completed + ' of ' + careChecks.length + ' reviewed';
-      $$('#careProgress').style.width = (completed / careChecks.length * 100) + '%';
+      $('#careCount').textContent = completed + ' of ' + careChecks.length + ' reviewed';
+      $('#careProgress').style.width = (completed / careChecks.length * 100) + '%';
       careChecks.forEach(check => check.closest('[data-care-card]').classList.toggle('reviewed', check.checked));
     };
     careChecks.forEach(check => check.addEventListener('change', updateCareProgress));
