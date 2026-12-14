@@ -321,45 +321,6 @@
       toggleWindowMaximize(target, button);
     });
   });
-  $$$('[data-system-action]').forEach(button => {
-    button.addEventListener('click', () => {
-      const action = button.dataset.systemAction;
-      if (action === 'close') {
-        closeWindow(systemWindow);
-        $('#explorerLauncher').classList.remove('active');
-      }
-      if (action === 'minimize') {
-        systemWindow.classList.add('minimized');
-        $('#explorerLauncher').classList.remove('active');
-      }
-      if (action === 'maximize') toggleWindowMaximize(systemWindow, button);
-    });
-  });
-
-  $$('[data-viewer-action]').forEach(button => {
-    button.addEventListener('click', () => {
-      const action = button.dataset.viewerAction;
-      if (action === 'close') closeWindow(filePreviewWindow);
-      if (action === 'minimize') filePreviewWindow.classList.add('minimized');
-      if (action === 'maximize') toggleWindowMaximize(filePreviewWindow, button);
-    });
-  });
-  $('#viewerLauncher').addEventListener('click', () => restoreWindow(filePreviewWindow));
-
-  $('#openLocalFiles').addEventListener('click', () => {
-    localFolderInput.value = '';
-    localFileInput.click();
-  });
-  $('#openLocalFolder').addEventListener('click', () => {
-    localFileInput.value = '';
-    localFolderInput.click();
-  });
-  localFileInput.addEventListener('change', event => {
-    if (event.target.files && event.target.files.length) renderSelectedFiles(event.target.files, 'Selected files');
-  });
-  localFolderInput.addEventListener('change', event => {
-    if (event.target.files && event.target.files.length) renderSelectedFiles(event.target.files, 'Selected folder');
-  });
 
   function openSystemWindow(view) {
     closeFlyouts();
@@ -431,13 +392,46 @@
   });
   $('#systemBack').addEventListener('click', () => openSystemWindow('this-pc'));
   $('#systemForward').addEventListener('click', () => showToast('No next location in this preview.'));
-  $('[data-system-action]').forEach(button => {
+
+  $$('[data-system-action]').forEach(button => {
     button.addEventListener('click', () => {
       const action = button.dataset.systemAction;
-      if (action === 'close') systemWindow.hidden = true;
-      if (action === 'minimize') systemWindow.classList.add('minimized');
-      if (action === 'maximize') systemWindow.classList.toggle('maximized');
+      if (action === 'close') {
+        closeWindow(systemWindow);
+        $('#explorerLauncher').classList.remove('active');
+      }
+      if (action === 'minimize') {
+        systemWindow.classList.add('minimized');
+        $('#explorerLauncher').classList.remove('active');
+      }
+      if (action === 'maximize') toggleWindowMaximize(systemWindow, button);
     });
+  });
+
+  $$('[data-viewer-action]').forEach(button => {
+    button.addEventListener('click', () => {
+      const action = button.dataset.viewerAction;
+      if (action === 'close') closeWindow(filePreviewWindow);
+      if (action === 'minimize') filePreviewWindow.classList.add('minimized');
+      if (action === 'maximize') toggleWindowMaximize(filePreviewWindow, button);
+    });
+  });
+
+  $('#viewerLauncher').addEventListener('click', () => restoreWindow(filePreviewWindow));
+
+  $('#openLocalFiles').addEventListener('click', () => {
+    localFolderInput.value = '';
+    localFileInput.click();
+  });
+  $('#openLocalFolder').addEventListener('click', () => {
+    localFileInput.value = '';
+    localFolderInput.click();
+  });
+  localFileInput.addEventListener('change', event => {
+    if (event.target.files && event.target.files.length) renderSelectedFiles(event.target.files, 'Selected files');
+  });
+  localFolderInput.addEventListener('change', event => {
+    if (event.target.files && event.target.files.length) renderSelectedFiles(event.target.files, 'Selected folder');
   });
 
   function closeFlyouts() {
