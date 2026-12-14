@@ -613,3 +613,6 @@ body[data-theme="light"] .care-card,body[data-theme="light"] .care-disclaimer{ba
   .explorer-actions button{padding:5px 7px;font-size:9px}
   .system-window-toolbar{gap:4px}
 }
+
+#explorerLauncher.active:after,#viewerLauncher:not([hidden]):after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px;background:#69baff}
+.viewer-task-icon{font-size:19px}
