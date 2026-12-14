@@ -7,6 +7,8 @@
   const lockScreen = $('#lockScreen');
   const desktop = $('#desktop');
   const settingsWindow = $('#settingsWindow');
+  const systemWindow = $('#systemWindow');
+  const systemWindowContent = $('#systemWindowContent');
   const startMenu = $('#startMenu');
   const quickPanel = $('#quickPanel');
   const toast = $('#desktopToast');
@@ -78,17 +80,94 @@
   }, reduceMotion ? 250 : 2300);
 
   $('#enterDesktop').addEventListener('click', openDesktop);
-  $('#welcomeOpen').addEventListener('click', () => setWindowVisible(true));
-  $('#settingsLauncher').addEventListener('click', () => setWindowVisible(true));
+  $('#settingsLauncher').addEventListener('click', () => {
+    setWindowVisible(true);
+    navigate('overview');
+  });
 
   function setWindowVisible(visible) {
-    settingsWindow.classList.toggle('minimized', !visible);
-    $('#settingsLauncher').classList.toggle('active', visible);
+    settingsWindow.hidden = !visible;
+    settingsWindow.classList.remove('minimized');
     if (visible) {
+      settingsWindow.style.zIndex = '5';
       startMenu.hidden = true;
       $('#startButton').setAttribute('aria-expanded', 'false');
+      $('#settingsLauncher').classList.add('active');
+    } else {
+      $('#settingsLauncher').classList.remove('active');
     }
   }
+
+  const folderNames = ['Desktop', 'Documents', 'Downloads', 'Pictures'];
+  function folderTile(name) {
+    return '<button type="button" class="explorer-item" data-folder-name="' + name + '"><span class="explorer-folder"><svg><use href="#i-folder"/></svg></span><strong>' + name + '</strong><small>Folder</small></button>';
+  }
+
+  function openSystemWindow(view) {
+    closeFlyouts();
+    systemWindow.hidden = false;
+    systemWindow.classList.remove('minimized');
+    systemWindow.style.zIndex = '4';
+    const title = view === 'recycle-bin' ? 'Recycle Bin' : view === 'this-pc' ? 'This PC' : view;
+    $('#systemWindowTitle').textContent = title;
+    $('#systemBreadcrumb').textContent = title;
+    $('#systemWindowStatus').textContent = title;
+    if (view === 'this-pc') {
+      $('#systemWindowTitle').textContent = 'This PC';
+      $('#systemBreadcrumb').textContent = 'This PC';
+      $('#systemWindowStatus').textContent = '4 folders · 1 preview drive';
+      systemWindowContent.innerHTML =
+        '<div class="explorer-section-title">Folders</div><div class="explorer-items">' + folderNames.map(folderTile).join('') + '</div>' +
+        '<div class="explorer-section-title drive-heading">Devices and drives</div>' +
+        '<div class="drive-tile"><span class="drive-picture"><svg><use href="#i-drive"/></svg></span><div class="drive-copy"><strong>Local Disk (C:)</strong><span>Sample drive · Preview only</span><div class="drive-meter"><i></i></div></div></div>';
+    } else if (view === 'recycle-bin') {
+      systemWindowContent.innerHTML =
+        '<div class="recycle-empty"><span class="recycle-empty-icon"><svg><use href="#i-trash"/></svg></span><h3>Recycle Bin is empty</h3><p>This is a visual preview. It does not show or change files on your computer.</p></div>';
+      $('#systemWindowStatus').textContent = '0 items';
+    } else if (folderNames.includes(view)) {
+      systemWindowContent.innerHTML =
+        '<div class="explorer-section-title">' + view + '</div>' +
+        '<div class="recycle-empty folder-empty"><span class="recycle-empty-icon"><svg><use href="#i-folder"/></svg></span><h3>This folder is empty</h3><p>Horizon does not read your real Desktop, Documents, Downloads, or Pictures folders.</p></div>';
+      $('#systemWindowStatus').textContent = '0 items · Preview folder';
+    }
+  }
+
+  $('#desktopIcons').addEventListener('click', event => {
+    const icon = event.target.closest('[data-desktop-item]');
+    if (!icon) return;
+    $('.desktop-icon').forEach(item => item.classList.toggle('selected', item === icon));
+  });
+  $('#desktopIcons').addEventListener('dblclick', event => {
+    const icon = event.target.closest('[data-desktop-item]');
+    if (!icon) return;
+    if (icon.dataset.desktopItem === 'settings') {
+      navigate('overview');
+    } else {
+      openSystemWindow(icon.dataset.desktopItem);
+    }
+  });
+  $('#desktopIcons').addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return;
+    const icon = event.target.closest('[data-desktop-item]');
+    if (!icon) return;
+    if (icon.dataset.desktopItem === 'settings') navigate('overview');
+    else openSystemWindow(icon.dataset.desktopItem);
+  });
+
+  systemWindowContent.addEventListener('dblclick', event => {
+    const folder = event.target.closest('[data-folder-name]');
+    if (folder) openSystemWindow(folder.dataset.folderName);
+  });
+  $('#systemBack').addEventListener('click', () => openSystemWindow('this-pc'));
+  $('#systemForward').addEventListener('click', () => showToast('No next location in this preview.'));
+  $('[data-system-action]').forEach(button => {
+    button.addEventListener('click', () => {
+      const action = button.dataset.systemAction;
+      if (action === 'close') systemWindow.hidden = true;
+      if (action === 'minimize') systemWindow.classList.add('minimized');
+      if (action === 'maximize') systemWindow.classList.toggle('maximized');
+    });
+  });
 
   function closeFlyouts() {
     startMenu.hidden = true;
