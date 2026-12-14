@@ -317,6 +317,19 @@
   $('#clockButton').addEventListener('click', () => showToast(new Intl.DateTimeFormat(undefined, {dateStyle:'full', timeStyle:'short'}).format(new Date())));
   $('#motionPreference').textContent = reduceMotion ? 'Reduced motion on' : 'Default motion';
 
+  const careChecklist = $('#careChecklist');
+  if (careChecklist) {
+    const careChecks = $('[data-care-check]', careChecklist);
+    const updateCareProgress = () => {
+      const completed = careChecks.filter(check => check.checked).length;
+      $('#careCount').textContent = completed + ' of ' + careChecks.length + ' reviewed';
+      $('#careProgress').style.width = (completed / careChecks.length * 100) + '%';
+      careChecks.forEach(check => check.closest('[data-care-card]').classList.toggle('reviewed', check.checked));
+    };
+    careChecks.forEach(check => check.addEventListener('change', updateCareProgress));
+    updateCareProgress();
+  }
+
   window.addEventListener('resize', () => {
     updateSessionDetails();
     if (settingsWindow.classList.contains('maximized')) settingsWindow.classList.remove('maximized');
