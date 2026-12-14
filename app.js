@@ -140,13 +140,13 @@
         width: element.style.width, height: element.style.height,
         transform: element.style.transform
       });
-      ['left','top','right','bottom','width','height','transform'].forEach(prop => element.style[prop] = '');
+      ['left','top','right','bottom','width','height','transform'].forEach(prop => { element.style[prop] = ''; });
       element.classList.add('maximized');
     } else {
       element.classList.remove('maximized');
       let previous = {};
       try { previous = JSON.parse(element.dataset.restoreGeometry || '{}'); } catch (_) {}
-      Object.keys(previous).forEach(prop => element.style[prop] = previous[prop] || '');
+      Object.keys(previous).forEach(prop => { element.style[prop] = previous[prop] || ''; });
     }
     if (button) button.setAttribute('aria-label', element.classList.contains('maximized') ? 'Restore window' : 'Maximize window');
     focusWindow(element);
@@ -164,8 +164,8 @@
     element.hidden = true;
     element.classList.remove('minimized', 'maximized');
     if (element === filePreviewWindow) {
-      const oldUrl = element.dataset.objectUrl;
-      if (oldUrl) URL.revokeObjectURL(oldUrl);
+      const objectUrl = element.dataset.objectUrl;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
       delete element.dataset.objectUrl;
       activeObjectUrls.clear();
       $('#viewerLauncher').hidden = true;
@@ -321,6 +321,45 @@
       toggleWindowMaximize(target, button);
     });
   });
+  $$('[data-system-action]').forEach(button => {
+    button.addEventListener('click', () => {
+      const action = button.dataset.systemAction;
+      if (action === 'close') {
+        closeWindow(systemWindow);
+        $('#explorerLauncher').classList.remove('active');
+      }
+      if (action === 'minimize') {
+        systemWindow.classList.add('minimized');
+        $('#explorerLauncher').classList.remove('active');
+      }
+      if (action === 'maximize') toggleWindowMaximize(systemWindow, button);
+    });
+  });
+
+  $$('[data-viewer-action]').forEach(button => {
+    button.addEventListener('click', () => {
+      const action = button.dataset.viewerAction;
+      if (action === 'close') closeWindow(filePreviewWindow);
+      if (action === 'minimize') filePreviewWindow.classList.add('minimized');
+      if (action === 'maximize') toggleWindowMaximize(filePreviewWindow, button);
+    });
+  });
+  $('#viewerLauncher').addEventListener('click', () => restoreWindow(filePreviewWindow));
+
+  $('#openLocalFiles').addEventListener('click', () => {
+    localFolderInput.value = '';
+    localFileInput.click();
+  });
+  $('#openLocalFolder').addEventListener('click', () => {
+    localFileInput.value = '';
+    localFolderInput.click();
+  });
+  localFileInput.addEventListener('change', event => {
+    if (event.target.files && event.target.files.length) renderSelectedFiles(event.target.files, 'Selected files');
+  });
+  localFolderInput.addEventListener('change', event => {
+    if (event.target.files && event.target.files.length) renderSelectedFiles(event.target.files, 'Selected folder');
+  });
 
   function openSystemWindow(view) {
     closeFlyouts();
@@ -392,7 +431,7 @@
   });
   $('#systemBack').addEventListener('click', () => openSystemWindow('this-pc'));
   $('#systemForward').addEventListener('click', () => showToast('No next location in this preview.'));
-  $$('[data-system-action]').forEach(button => {
+  $('[data-system-action]').forEach(button => {
     button.addEventListener('click', () => {
       const action = button.dataset.systemAction;
       if (action === 'close') systemWindow.hidden = true;
