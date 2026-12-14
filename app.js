@@ -134,7 +134,7 @@
   $('#desktopIcons').addEventListener('click', event => {
     const icon = event.target.closest('[data-desktop-item]');
     if (!icon) return;
-    $('.desktop-icon').forEach(item => item.classList.toggle('selected', item === icon));
+    $$('.desktop-icon').forEach(item => item.classList.toggle('selected', item === icon));
   });
   $('#desktopIcons').addEventListener('dblclick', event => {
     const icon = event.target.closest('[data-desktop-item]');
