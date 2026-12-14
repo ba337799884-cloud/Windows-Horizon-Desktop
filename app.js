@@ -60,13 +60,12 @@
   }
 
   function openDesktop() {
-    lockScreen.classList.add('leaving');
-    window.setTimeout(() => {
-      lockScreen.hidden = true;
-      desktop.hidden = false;
-      updateClock();
-      updateSessionDetails();
-    }, 260);
+    lockScreen.hidden = true;
+    desktop.hidden = false;
+    updateClock();
+    updateSessionDetails();
+    startMenu.hidden = false;
+    $('#startButton').setAttribute('aria-expanded', 'true');
   }
 
   window.setTimeout(() => {
@@ -74,13 +73,13 @@
     bootScreen.classList.add('boot-leave');
     window.setTimeout(() => {
       bootScreen.hidden = true;
-      lockScreen.hidden = false;
-      updateClock();
-    }, 380);
+      openDesktop();
+    }, reduceMotion ? 40 : 320);
   }, reduceMotion ? 250 : 2300);
 
   $('#enterDesktop').addEventListener('click', openDesktop);
   $('#settingsLauncher').addEventListener('click', () => {
+    closeFlyouts();
     setWindowVisible(true);
     navigate('overview');
   });
@@ -142,8 +141,10 @@
     if (!icon) return;
     if (icon.dataset.desktopItem === 'settings') {
       navigate('overview');
-    } else {
+    } else if (icon.dataset.desktopItem === 'recycle-bin' || icon.dataset.desktopItem === 'this-pc') {
       openSystemWindow(icon.dataset.desktopItem);
+    } else {
+      showToast(icon.dataset.desktopItem + ' is shown as a desktop icon in this preview.');
     }
   });
   $('#desktopIcons').addEventListener('keydown', event => {
@@ -151,7 +152,8 @@
     const icon = event.target.closest('[data-desktop-item]');
     if (!icon) return;
     if (icon.dataset.desktopItem === 'settings') navigate('overview');
-    else openSystemWindow(icon.dataset.desktopItem);
+    else if (icon.dataset.desktopItem === 'recycle-bin' || icon.dataset.desktopItem === 'this-pc') openSystemWindow(icon.dataset.desktopItem);
+    else showToast(icon.dataset.desktopItem + ' is shown as a desktop icon in this preview.');
   });
 
   systemWindowContent.addEventListener('dblclick', event => {
@@ -224,6 +226,19 @@
     navigate('overview');
     setWindowVisible(true);
   });
+
+  startMenu.addEventListener('click', event => {
+    const app = event.target.closest('[data-start-app]');
+    const recommendation = event.target.closest('[data-recommendation]');
+    const action = event.target.closest('[data-start-action]');
+    if (app) showToast(app.dataset.startApp + ' is part of the visual Start-menu preview only.');
+    if (recommendation) showToast(recommendation.dataset.recommendation + ' is a sample recommended item.');
+    if (action) showToast(action.dataset.startAction === 'power' ? 'Power options are visual only in this preview.' : 'This Start-menu section is a visual preview.');
+  });
+
+  $('[data-taskbar-action]').forEach(button => button.addEventListener('click', () => {
+    showToast(button.dataset.taskbarAction + ' is shown for desktop styling only.');
+  }));
 
   $('#quickSettingsButton').addEventListener('click', () => {
     const willOpen = quickPanel.hidden;
