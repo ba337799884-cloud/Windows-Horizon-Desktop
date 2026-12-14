@@ -16,6 +16,8 @@
     <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 21h8m-4-4v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
     <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.4a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.4-3h1.2A4.5 4.5 0 0 0 22 10.2C22 6.2 17.5 3 12 3Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10" cy="7.2" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5m0-8h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
     <symbol id="i-computer" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 21h8m-4-3.5V21M5.5 6.5h13v8h-13z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16m-14 0 1 14h10l1-14M9 7V4h6v3m-5 4v6m4-6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-folder" viewBox="0 0 24 24"><path d="M2.5 7a2 2 0 0 1 2-2h5l2 2h8a2 2 0 0 1 2 2v9.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
@@ -100,6 +102,7 @@
             <button class="nav-item" data-section="display"><svg><use href="#i-monitor"/></svg><span>Display</span><i></i></button>
             <button class="nav-item" data-section="personalize"><svg><use href="#i-palette"/></svg><span>Personalization</span><i></i></button>
             <button class="nav-item" data-section="system"><svg><use href="#i-info"/></svg><span>System information</span><i></i></button>
+            <button class="nav-item" data-section="optimization"><svg><use href="#i-zap"/></svg><span>Optimization guide</span><i></i></button>
           </nav>
           <div class="sidebar-bottom"><span class="sidebar-status-dot"></span><div><strong>Preview mode</strong><span>No system changes</span></div></div>
         </aside>
@@ -172,6 +175,48 @@
               <div class="detail-row"><span>Interface version</span><strong>01.2026</strong></div>
             </div>
             <div class="notice-card"><div class="notice-icon"><svg><use href="#i-info"/></svg></div><div><strong>Not a real operating system</strong><p>Horizon runs as a normal website in your browser. It does not access private hardware metrics or make changes to your computer.</p></div></div>
+          <section class="settings-page" data-page="optimization">
+            <div class="page-eyebrow">WINDOWS CARE</div>
+            <div class="page-heading"><div><h2>Optimization guide</h2><p>Practical Windows settings, without risky shortcuts.</p></div><div class="heading-chip"><span class="status-dot"></span> Safe guide</div></div>
+            <div class="care-hero">
+              <div class="care-hero-icon"><svg><use href="#i-zap"/></svg></div>
+              <div><div class="care-hero-label">A BETTER WAY TO TUNE YOUR PC</div><h3>Keep it fast.<br><span>Keep it reliable.</span></h3><p>Use Windows' normal settings to review performance, storage, startup, and graphics one step at a time.</p></div>
+              <div class="care-hero-orbit"></div>
+            </div>
+            <div class="care-safety-note"><span class="care-safety-icon"><svg><use href="#i-shield"/></svg></span><div><strong>Security stays on.</strong><p>This guide will never ask you to disable Microsoft Defender, Firewall, SmartScreen, Secure Boot, TPM, Windows Update, or important Windows services.</p></div></div>
+            <div class="content-section-head care-section-head"><div><h3>Recommended checks</h3><p>Review these settings only when you need to.</p></div><span class="care-count" id="careCount">0 of 4 reviewed</span></div>
+            <div class="care-progress"><span id="careProgress"></span></div>
+            <div class="care-checklist" id="careChecklist">
+              <article class="care-card" data-care-card>
+                <div class="care-card-top"><span class="care-card-icon performance"><svg><use href="#i-zap"/></svg></span><span class="care-tag">PERFORMANCE</span></div>
+                <h4>Choose a sensible power mode</h4>
+                <p>In Windows Settings, open <b>System → Power & battery</b>. Use Balanced for everyday use. Best performance can help demanding tasks while plugged in, but may increase heat, fan noise, and battery use.</p>
+                <label class="care-review"><input type="checkbox" data-care-check><span class="care-box"><svg><use href="#i-check"/></svg></span><span>I've reviewed this setting</span></label>
+              </article>
+              <article class="care-card" data-care-card>
+                <div class="care-card-top"><span class="care-card-icon startup"><svg><use href="#i-monitor"/></svg></span><span class="care-tag">STARTUP</span></div>
+                <h4>Review apps that start with Windows</h4>
+                <p>Open <b>Settings → Apps → Startup</b>. Only turn off entries you recognize and do not need at sign-in. Keep security, touchpad, audio, graphics, and hardware utilities enabled.</p>
+                <label class="care-review"><input type="checkbox" data-care-check><span class="care-box"><svg><use href="#i-check"/></svg></span><span>I've reviewed this setting</span></label>
+              </article>
+              <article class="care-card" data-care-card>
+                <div class="care-card-top"><span class="care-card-icon storage"><svg><use href="#i-drive"/></svg></span><span class="care-tag">STORAGE</span></div>
+                <h4>Check temporary files carefully</h4>
+                <p>Open <b>Settings → System → Storage → Temporary files</b>. Read each category before selecting it. Do not select Downloads unless you have checked every file you want to keep.</p>
+                <label class="care-review"><input type="checkbox" data-care-check><span class="care-box"><svg><use href="#i-check"/></svg></span><span>I've reviewed this setting</span></label>
+              </article>
+              <article class="care-card" data-care-card>
+                <div class="care-card-top"><span class="care-card-icon graphics"><svg><use href="#i-monitor"/></svg></span><span class="care-tag">GRAPHICS</span></div>
+                <h4>Set graphics per app</h4>
+                <p>Open <b>Settings → System → Display → Graphics</b>. Choose the high-performance GPU only for apps that need it. On laptops, this can use more power and create more heat.</p>
+                <label class="care-review"><input type="checkbox" data-care-check><span class="care-box"><svg><use href="#i-check"/></svg></span><span>I've reviewed this setting</span></label>
+              </article>
+            </div>
+            <div class="care-security-card">
+              <div class="care-security-heading"><span class="care-security-symbol"><svg><use href="#i-shield"/></svg></span><div><h3>Keep these protections enabled</h3><p>They protect your computer and personal information.</p></div></div>
+              <div class="care-protection-grid"><span><i></i> Microsoft Defender</span><span><i></i> Windows Firewall</span><span><i></i> Secure Boot & TPM</span><span><i></i> SmartScreen</span><span><i></i> Windows Update</span></div>
+            </div>
+            <div class="care-disclaimer"><strong>Website preview only</strong><p>Checking a box above only marks that item as reviewed on this page. Horizon cannot apply Windows tweaks, run scripts, access administrator permissions, or change your device.</p></div>
           </section>
         </div>
       </div>
