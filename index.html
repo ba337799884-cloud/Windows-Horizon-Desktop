@@ -69,17 +69,21 @@
     </div>
 
     <div class="desktop-icons" id="desktopIcons" aria-label="Desktop icons">
-      <button type="button" class="desktop-icon" data-desktop-item="this-pc">
-        <span class="desktop-icon-picture pc-icon"><svg><use href="#i-computer"/></svg></span>
-        <span>This PC</span>
-      </button>
       <button type="button" class="desktop-icon" data-desktop-item="recycle-bin">
         <span class="desktop-icon-picture bin-icon"><svg><use href="#i-trash"/></svg></span>
         <span>Recycle Bin</span>
       </button>
-      <button type="button" class="desktop-icon" data-desktop-item="settings">
-        <span class="desktop-icon-picture settings-icon"><svg><use href="#i-settings"/></svg></span>
-        <span>Settings</span>
+      <button type="button" class="desktop-icon" data-desktop-item="edge">
+        <span class="desktop-icon-picture"><span class="edge-logo"></span></span>
+        <span>Microsoft Edge</span>
+      </button>
+      <button type="button" class="desktop-icon" data-desktop-item="firefox">
+        <span class="desktop-icon-picture"><span class="firefox-logo">✦</span></span>
+        <span>Firefox</span>
+      </button>
+      <button type="button" class="desktop-icon" data-desktop-item="skype">
+        <span class="desktop-icon-picture"><span class="skype-logo">S</span></span>
+        <span>Skype</span>
       </button>
     </div>
 
@@ -175,6 +179,7 @@
               <div class="detail-row"><span>Interface version</span><strong>01.2026</strong></div>
             </div>
             <div class="notice-card"><div class="notice-icon"><svg><use href="#i-info"/></svg></div><div><strong>Not a real operating system</strong><p>Horizon runs as a normal website in your browser. It does not access private hardware metrics or make changes to your computer.</p></div></div>
+          </section>
           <section class="settings-page" data-page="optimization">
             <div class="page-eyebrow">WINDOWS CARE</div>
             <div class="page-heading"><div><h2>Optimization guide</h2><p>Practical Windows settings, without risky shortcuts.</p></div><div class="heading-chip"><span class="status-dot"></span> Safe guide</div></div>
@@ -243,12 +248,38 @@
     </section>
 
     <section class="start-menu floating-panel" id="startMenu" hidden aria-label="Start menu">
-      <div class="start-search"><svg><use href="#i-search"/></svg><input id="startSearch" type="search" placeholder="Search this preview"></div>
-      <div class="start-welcome"><div class="start-avatar">H</div><div><strong>Welcome to Horizon</strong><span>Your desktop, your way.</span></div></div>
-      <div class="start-section-label"><span>GET STARTED</span><span class="start-pill">1 SHORTCUT</span></div>
-      <button class="start-shortcut" id="startSettings"><span class="shortcut-icon"><svg><use href="#i-settings"/></svg></span><span><strong>Settings</strong><small>Personalize your desktop</small></span><svg class="shortcut-arrow"><use href="#i-chevron"/></svg></button>
-      <div class="start-empty"><span class="empty-line"></span><span>No extra apps or games are included.</span></div>
-      <div class="start-footer"><span class="start-profile"><span class="tiny-avatar">H</span> Horizon user</span><span class="preview-badge">WEB PREVIEW</span></div>
+      <label class="start-search"><svg><use href="#i-search"/></svg><input id="startSearch" type="search" placeholder="Type here to search" autocomplete="off"></label>
+      <div class="start-menu-main">
+        <div class="start-section-heading"><strong>Pinned</strong><button type="button" class="all-apps-button" data-start-action="all-apps">All apps <svg><use href="#i-chevron"/></svg></button></div>
+        <div class="pinned-grid">
+          <button class="pinned-app" data-start-app="Edge"><span class="pinned-icon edge-logo"></span><span>Edge</span></button>
+          <button class="pinned-app" data-start-app="Mail"><span class="pinned-icon mail-logo"></span><span>Mail</span></button>
+          <button class="pinned-app" data-start-app="Calendar"><span class="pinned-icon calendar-logo"><b>14</b></span><span>Calendar</span></button>
+          <button class="pinned-app" data-start-app="Microsoft Store"><span class="pinned-icon store-logo">▣</span><span>Microsoft Store</span></button>
+          <button class="pinned-app" data-start-app="Photos"><span class="pinned-icon photos-logo"><i></i></span><span>Photos</span></button>
+          <button class="pinned-app" id="startSettings"><span class="pinned-icon gear-logo"><svg><use href="#i-settings"/></svg></span><span>Settings</span></button>
+          <button class="pinned-app" data-start-app="Calculator"><span class="pinned-icon calculator-logo">▦</span><span>Calculator</span></button>
+          <button class="pinned-app" data-start-app="Clock"><span class="pinned-icon clock-logo">◷</span><span>Clock</span></button>
+          <button class="pinned-app" data-start-app="Notepad"><span class="pinned-icon notepad-logo">▤</span><span>Notepad</span></button>
+          <button class="pinned-app" data-start-app="Paint"><span class="pinned-icon paint-logo">🎨</span><span>Paint</span></button>
+          <button class="pinned-app" data-start-app="File Explorer"><span class="pinned-icon explorer-logo"><i></i></span><span>File Explorer</span></button>
+          <button class="pinned-app" data-start-app="Movies & TV"><span class="pinned-icon movies-logo">▶</span><span>Movies &amp; TV</span></button>
+          <button class="pinned-app" data-start-app="Tips"><span class="pinned-icon tips-logo">●</span><span>Tips</span></button>
+        </div>
+        <div class="recommended-heading"><strong>Recommended</strong><button type="button" data-start-action="more">More <svg><use href="#i-chevron"/></svg></button></div>
+        <div class="recommended-grid">
+          <button class="recommended-item" data-recommendation="Skype"><span class="recommend-icon skype-recommend">S</span><span><b>Skype</b><small>Recently added</small></span></button>
+          <button class="recommended-item" data-recommendation="WebView2 and PWAs"><span class="recommend-icon word-recommend">W</span><span><b>WebView 2 and PWAs at Microsoft...</b><small>Monday at 3:20 PM</small></span></button>
+          <button class="recommended-item" data-recommendation="The Top Windows 11 Complaints"><span class="recommend-icon word-recommend">W</span><span><b>The Top Windows 11 Complaints</b><small>Monday at 1:03 PM</small></span></button>
+          <button class="recommended-item" data-recommendation="Edge Browser in Windows 11"><span class="recommend-icon word-recommend">W</span><span><b>Edge Browser in Windows 11</b><small>Monday at 1:01 PM</small></span></button>
+          <button class="recommended-item" data-recommendation="Personal (Web)"><span class="recommend-icon one-note-recommend">N</span><span><b>Personal (Web)</b><small>Sunday at 12:28 PM</small></span></button>
+          <button class="recommended-item" data-recommendation="What to Expect at Microsoft Build"><span class="recommend-icon word-recommend">W</span><span><b>What to Expect at Microsoft Build...</b><small>Friday at 2:59 PM</small></span></button>
+        </div>
+      </div>
+      <div class="start-footer">
+        <button class="start-profile" type="button" data-start-action="profile"><span class="start-avatar">H</span><strong>Horizon user</strong></button>
+        <button class="start-power" type="button" data-start-action="power" aria-label="Power options"><svg><use href="#i-power"/></svg></button>
+      </div>
     </section>
 
     <section class="quick-panel floating-panel" id="quickPanel" hidden aria-label="Quick controls">
@@ -266,10 +297,16 @@
     <div class="desktop-toast" id="desktopToast" role="status" aria-live="polite"></div>
 
     <footer class="taskbar">
-      <div class="taskbar-left">
+      <div class="taskbar-centered">
         <button class="taskbar-start" id="startButton" aria-label="Open Start menu" aria-expanded="false"><svg><use href="#i-windows"/></svg></button>
-        <span class="taskbar-separator"></span>
-        <button class="taskbar-app active" id="settingsLauncher" aria-label="Open Settings"><span class="taskbar-app-icon"><svg><use href="#i-settings"/></svg></span><span>Settings</span></button>
+        <button class="taskbar-utility" data-taskbar-action="Search" aria-label="Search"><svg><use href="#i-search"/></svg></button>
+        <button class="taskbar-utility task-view-icon" data-taskbar-action="Task view" aria-label="Task view"><span><i></i><i></i></span></button>
+        <button class="taskbar-utility widgets-icon" data-taskbar-action="Widgets" aria-label="Widgets"><span>▣</span></button>
+        <button class="taskbar-utility chat-icon" data-taskbar-action="Chat" aria-label="Chat"><span>•••</span></button>
+        <button class="taskbar-utility explorer-task-icon" data-taskbar-action="File Explorer" aria-label="File Explorer"><span class="explorer-logo"><i></i></span></button>
+        <button class="taskbar-utility edge-task-icon" data-taskbar-action="Microsoft Edge" aria-label="Microsoft Edge"><span class="edge-logo"></span></button>
+        <button class="taskbar-utility store-task-icon" data-taskbar-action="Microsoft Store" aria-label="Microsoft Store"><span class="store-logo">▣</span></button>
+        <button class="taskbar-app" id="settingsLauncher" aria-label="Open Settings"><span class="taskbar-app-icon"><svg><use href="#i-settings"/></svg></span></button>
       </div>
       <div class="taskbar-tray">
         <button class="tray-button" id="quickSettingsButton" aria-label="Open quick controls" aria-expanded="false"><svg><use href="#i-wifi"/></svg><svg><use href="#i-volume"/></svg><svg><use href="#i-battery"/></svg></button>
