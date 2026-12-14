@@ -563,3 +563,53 @@ body[data-theme="light"] .care-card,body[data-theme="light"] .care-disclaimer{ba
   .pinned-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .recommended-item:nth-child(n+4){display:none}
 }
+
+
+/* Window controls and resizing */
+.settings-window,.system-window,.file-preview-window{
+  resize:both;min-width:340px;min-height:260px;max-width:calc(100vw - 12px);max-height:calc(100vh - 54px);
+  overflow:hidden;touch-action:auto;
+}
+.settings-window.maximized,.system-window.maximized,.file-preview-window.maximized{resize:none}
+.window-titlebar,.system-window-titlebar,.file-preview-titlebar{cursor:grab;user-select:none}
+.window-titlebar:active,.system-window-titlebar:active,.file-preview-titlebar:active{cursor:grabbing}
+.settings-window.minimized,.system-window.minimized,.file-preview-window.minimized{display:none!important}
+.system-window{z-index:6}
+.settings-window{z-index:5}
+.file-preview-window{
+  position:absolute;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(760px,calc(100vw - 32px));height:min(600px,calc(100vh - 100px));
+  display:flex;flex-direction:column;border:1px solid var(--line-strong);border-radius:10px;
+  background:var(--panel-solid);box-shadow:var(--shadow);backdrop-filter:blur(28px);
+}
+.file-preview-titlebar{height:43px;min-height:43px;display:flex;align-items:center;justify-content:space-between;padding-left:14px;border-bottom:1px solid var(--line)}
+.file-preview-titlebar .system-window-controls{height:100%}
+.file-preview-body{min-height:0;flex:1;overflow:auto;display:grid;place-items:center;background:#0b1423;padding:16px}
+.file-preview-image{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.file-preview-frame{width:100%;height:100%;border:0;background:white}
+.file-preview-text{width:100%;height:100%;overflow:auto;margin:0;padding:18px;border:1px solid var(--line);border-radius:7px;background:#101827;color:#e5edf8;font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.file-preview-media{max-width:100%;max-height:100%}
+.file-preview-unsupported{max-width:440px;text-align:center;padding:24px;color:var(--text)}
+.file-preview-unsupported h3{font-size:18px;margin:0 0 8px}
+.file-preview-unsupported p{font-size:12px;line-height:1.6;color:var(--muted)}
+.file-preview-unsupported a{display:inline-flex;margin-top:10px;padding:9px 13px;border:1px solid var(--line-strong);border-radius:6px;background:#ffffff0e;color:var(--text);text-decoration:none}
+.explorer-actions{display:flex;align-items:center;gap:6px;margin-left:auto}
+.explorer-actions button{padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:#ffffff0a;color:var(--text);font-size:10px;cursor:pointer}
+.explorer-actions button:hover{background:#ffffff18;border-color:var(--line-strong)}
+.explorer-help{margin-top:18px;padding:12px 14px;border:1px solid var(--line);border-radius:7px;color:var(--muted);font-size:10px;line-height:1.55}
+.explorer-help b{color:var(--text)}
+.explorer-file-symbol{width:36px;height:36px;display:grid;place-items:center;border-radius:7px;background:linear-gradient(145deg,#e5f1ff,#8ba9ca);color:#1a3856;font-size:9px;font-weight:800;letter-spacing:.03em}
+.explorer-file-item{cursor:pointer}
+.explorer-file-item:hover,.explorer-file-item.selected{background:#ffffff12;border-color:#6aaaff80}
+.explorer-file-item strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.system-window-toolbar{gap:7px;flex-wrap:nowrap}
+.toolbar-label{display:none}
+.system-window.maximized{left:8px;top:8px;right:8px;bottom:52px;width:auto;height:auto;transform:none}
+.file-preview-window.maximized{left:8px;top:8px;right:8px;bottom:52px;width:auto;height:auto;transform:none}
+.settings-window.maximized{left:8px;top:8px;right:8px;bottom:52px;width:auto;height:auto;transform:none}
+@media(max-width:700px){
+  .settings-window,.system-window,.file-preview-window{min-width:0;min-height:220px;width:calc(100vw - 12px);height:calc(100vh - 60px);left:6px;top:6px;right:auto;bottom:auto;transform:none}
+  .settings-window.maximized,.system-window.maximized,.file-preview-window.maximized{left:4px;top:4px;right:4px;bottom:48px;width:auto;height:auto}
+  .explorer-actions button{padding:5px 7px;font-size:9px}
+  .system-window-toolbar{gap:4px}
+}
