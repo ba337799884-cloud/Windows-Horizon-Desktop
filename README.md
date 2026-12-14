@@ -6,7 +6,9 @@ A Windows-inspired desktop experience that runs as a static website in your brow
 
 - A Windows-style startup screen and welcome/continue screen.
 - A desktop wallpaper with layered blue atmospheric effects.
-- A translucent taskbar, Start menu, and quick-controls panel.
+- A classic desktop layout with This PC, Recycle Bin, and Settings system icons.
+- Simple This PC and Recycle Bin preview windows, with no access to real device files.
+- A centered Windows-style taskbar, Start menu, and quick-controls panel.
 - A Settings window with Home, Display, Personalization, and System Information sections.
 - Live browser viewport, platform, language, and browser details.
 - Dark/light themes, accent colors, and three desktop backgrounds.
