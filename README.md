@@ -11,8 +11,10 @@ A Windows-inspired desktop experience that runs as a static website in your brow
 - A visual Settings window with Home, Display, Personalization, System Information, and a safe Windows Optimization Guide.
 - A browser-only review checklist for power mode, startup apps, storage, and per-app graphics.
 - Clear reminders to keep Windows security protections enabled.
+- Draggable and resizable Settings, File Explorer, and file-preview windows, with close, minimize, maximize, and restore controls.
 - A File Explorer preview with real file-picker access to files or folders the user explicitly selects.
 - In-browser previews for images, PDFs, text files, audio, and video where supported.
+- A taskbar button to restore minimized app windows and file previews.
 - Live browser viewport, platform, language, and browser details.
 - Dark/light themes, accent colors, and alternate desktop backgrounds.
 - Responsive layouts for desktop, tablet, and mobile screens.
