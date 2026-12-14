@@ -88,7 +88,7 @@
     </div>
 
     <section class="settings-window" id="settingsWindow" hidden aria-label="Horizon Settings">
-      <header class="window-titlebar">
+      <header class="window-titlebar" data-window-drag="settings">
         <div class="window-app-title"><span class="window-app-icon"><svg><use href="#i-settings"/></svg></span><span>Settings</span></div>
         <label class="window-search"><svg><use href="#i-search"/></svg><input id="settingsSearch" type="search" placeholder="Find a setting" autocomplete="off"></label>
         <div class="window-controls">
@@ -229,7 +229,7 @@
     </section>
 
     <section class="system-window" id="systemWindow" hidden aria-label="Desktop system window">
-      <header class="system-window-titlebar">
+      <header class="system-window-titlebar" data-window-drag="explorer">
         <div class="system-window-title"><span class="system-window-icon"><svg><use href="#i-computer"/></svg></span><span id="systemWindowTitle">This PC</span></div>
         <div class="system-window-controls">
           <button type="button" data-system-action="minimize" aria-label="Minimize"><span class="minimize-glyph"></span></button>
@@ -241,11 +241,29 @@
         <button type="button" class="toolbar-back" id="systemBack" aria-label="Back">‹</button>
         <button type="button" class="toolbar-back" id="systemForward" aria-label="Forward">›</button>
         <div class="system-address"><svg><use href="#i-computer"/></svg><span id="systemBreadcrumb">This PC</span><svg class="address-chevron"><use href="#i-chevron"/></svg></div>
-        <span class="toolbar-label">HORIZON PREVIEW</span>
+        <span class="toolbar-label">HORIZON FILES</span>
+        <div class="explorer-actions">
+          <button type="button" id="openLocalFiles">Open files</button>
+          <button type="button" id="openLocalFolder">Open folder</button>
+        </div>
       </div>
       <div class="system-window-content" id="systemWindowContent"></div>
       <footer class="system-window-status"><span id="systemWindowStatus">This PC</span><span>Preview only · No access to real files</span></footer>
     </section>
+
+    <section class="file-preview-window" id="filePreviewWindow" hidden aria-label="File preview window">
+      <header class="file-preview-titlebar" data-window-drag="viewer">
+        <div class="system-window-title"><span class="system-window-icon"><svg><use href="#i-folder"/></svg></span><span id="filePreviewTitle">File preview</span></div>
+        <div class="system-window-controls">
+          <button type="button" data-viewer-action="minimize" aria-label="Minimize"><span class="minimize-glyph"></span></button>
+          <button type="button" data-viewer-action="maximize" aria-label="Maximize"><span class="maximize-glyph"></span></button>
+          <button type="button" data-viewer-action="close" aria-label="Close">×</button>
+        </div>
+      </header>
+      <div class="file-preview-body" id="filePreviewBody"></div>
+    </section>
+    <input id="localFileInput" type="file" multiple hidden>
+    <input id="localFolderInput" type="file" multiple webkitdirectory directory hidden>
 
     <section class="start-menu floating-panel" id="startMenu" hidden aria-label="Start menu">
       <label class="start-search"><svg><use href="#i-search"/></svg><input id="startSearch" type="search" placeholder="Type here to search" autocomplete="off"></label>
@@ -306,6 +324,7 @@
         <button class="taskbar-utility explorer-task-icon" data-taskbar-action="File Explorer" aria-label="File Explorer"><span class="explorer-logo"><i></i></span></button>
         <button class="taskbar-utility edge-task-icon" data-taskbar-action="Microsoft Edge" aria-label="Microsoft Edge"><span class="edge-logo"></span></button>
         <button class="taskbar-utility store-task-icon" data-taskbar-action="Microsoft Store" aria-label="Microsoft Store"><span class="store-logo">▣</span></button>
+        <button class="taskbar-utility explorer-task-icon" id="explorerLauncher" aria-label="Open File Explorer"><span class="explorer-logo"><i></i></span></button>
         <button class="taskbar-app" id="settingsLauncher" aria-label="Open Settings"><span class="taskbar-app-icon"><svg><use href="#i-settings"/></svg></span></button>
       </div>
       <div class="taskbar-tray">
