@@ -703,3 +703,13 @@ body[data-theme="light"] .care-card,body[data-theme="light"] .care-disclaimer{ba
 
 .games-logo{background:linear-gradient(145deg,#2d95d5,#3656a8);color:#fff;border-radius:7px;font-size:16px}
 .graphics-logo{background:linear-gradient(145deg,#765bd9,#258dc9);color:#fff;border-radius:7px;font-size:17px}
+
+.web-app{height:100%;min-height:420px;display:flex;flex-direction:column;background:var(--panel-solid)}
+.web-toolbar{display:flex;gap:7px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}
+.web-toolbar input{flex:1;min-width:80px;border:1px solid var(--line-strong);border-radius:6px;padding:8px 10px;background:var(--panel-raised);color:var(--text);font-size:11px}
+.web-toolbar button{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:#ffffff0b;color:var(--text);font-size:10px;cursor:pointer}
+.web-toolbar button:hover{background:#ffffff19}
+.web-app-note{margin:0;padding:8px 12px;color:var(--muted);font-size:10px;line-height:1.5;border-bottom:1px solid var(--line)}
+.web-app iframe{width:100%;flex:1;min-height:320px;border:0;background:#fff}
+.fps-booster-logo{background:linear-gradient(145deg,#26a88b,#246aab);color:white;border-radius:7px;font-size:16px}
+@media(max-width:600px){.web-toolbar{flex-wrap:wrap}.web-toolbar input{flex-basis:100%}.web-toolbar button{flex:1}}
