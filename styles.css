@@ -700,3 +700,6 @@ body[data-theme="light"] .care-card,body[data-theme="light"] .care-disclaimer{ba
   .graphics-status-grid{grid-template-columns:1fr}
   .graphics-guide-row{grid-template-columns:1fr;gap:5px}
 }
+
+.games-logo{background:linear-gradient(145deg,#2d95d5,#3656a8);color:#fff;border-radius:7px;font-size:16px}
+.graphics-logo{background:linear-gradient(145deg,#765bd9,#258dc9);color:#fff;border-radius:7px;font-size:17px}
