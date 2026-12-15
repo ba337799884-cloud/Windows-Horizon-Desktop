@@ -25,7 +25,7 @@
   let currentExplorerView = 'this-pc';
   let selectedExplorerFile = null;
   let activeAppId = null;
-  const BROWSER_START_URL = 'https://www.google.com/goto?url=CAESXgHEIkXX8qYKMvTLYk8IMSBhZjGhSP689Ej_4agIvzN4Mzw-mi846PVyQoSdaWKCNnqMuiLEaROxmFLTBAk_4ApGyijrvBW6Od8ylsxulc8D-kpI5ZTZqo2SLidLf5A&gsessionid=B4gNmZfFHrtZ-wbZ-0egDnOTXg15EeKmlpcjrw9__SHFvjWhHK2GhA';
+  const BROWSER_START_URL = 'https://www.google.com/';
   let browserHistory = [];
   let browserHistoryIndex = -1;
   let browserCurrentUrl = BROWSER_START_URL;
@@ -204,10 +204,8 @@
       $('#appLauncher').classList.remove('active');
       const gameFrame = $('#gamesFrame');
       const webFrame = $('#webFrame');
-      const browserFrame = $('#browserFrame');
       if (gameFrame) gameFrame.src = 'about:blank';
       if (webFrame) webFrame.src = 'about:blank';
-      if (browserFrame) browserFrame.src = 'about:blank';
     }
     if (element === filePreviewWindow) {
       const objectUrl = element.dataset.objectUrl;
@@ -578,8 +576,8 @@
   function loadBrowserAddress(value, options = {}) {
     const address = resolveBrowserAddress(value);
     if (!address) {
-      setBrowserStatus('Use a web address beginning with http:// or https://, or type a Google search.');
-      return;
+      setBrowserStatus('Enter a valid http:// or https:// address, or type words to search Google.');
+      return null;
     }
 
     if (Number.isInteger(options.historyIndex)) {
@@ -592,17 +590,17 @@
 
     browserCurrentUrl = address;
     const input = $('#browserAddress');
-    const frame = $('#browserFrame');
     if (input) input.value = address;
-    if (frame) frame.src = address;
-    setBrowserStatus('Loading page. Some websites block embedded viewing; use “Open in full browser” if the page is blank.');
+    setBrowserStatus('Ready. Select Open to view this page in a new browser tab.');
     updateBrowserNavigationButtons();
+    return address;
   }
 
   function moveBrowserHistory(direction) {
     const nextIndex = browserHistoryIndex + direction;
     if (nextIndex < 0 || nextIndex >= browserHistory.length) return;
-    loadBrowserAddress(browserHistory[nextIndex], {historyIndex: nextIndex});
+    const address = loadBrowserAddress(browserHistory[nextIndex], {historyIndex: nextIndex});
+    if (address) openBrowserInNewTab();
   }
 
   function openBrowserApp(startUrl = BROWSER_START_URL) {
@@ -613,14 +611,28 @@
       '  <form class="web-toolbar browser-toolbar" id="browserForm" autocomplete="off">',
       '    <button type="button" class="browser-nav-button" id="browserBack" data-browser-action="back" aria-label="Back" title="Back" disabled>←</button>',
       '    <button type="button" class="browser-nav-button" id="browserForward" data-browser-action="forward" aria-label="Forward" title="Forward" disabled>→</button>',
-      '    <button type="button" class="browser-nav-button" data-browser-action="reload" aria-label="Reload" title="Reload">↻</button>',
+      '    <button type="button" class="browser-nav-button" data-browser-action="reload" aria-label="Open again" title="Open current page again">↗</button>',
       '    <button type="button" class="browser-nav-button" data-browser-action="home" aria-label="Home" title="Home">⌂</button>',
       '    <input id="browserAddress" type="text" inputmode="url" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Search or enter a web address" placeholder="Search Google or enter a web address" value="' + escapeHtml(safeStartUrl) + '">',
-      '    <button type="submit" class="browser-go">Go</button>',
-      '    <button type="button" class="browser-external" data-browser-action="external" title="Open this page in your normal browser">Open in full browser ↗</button>',
+      '    <button type="submit" class="browser-go">Open</button>',
+      '    <button type="button" class="browser-external" data-browser-action="external" title="Open the address in your normal browser">Open in browser ↗</button>',
       '  </form>',
-      '  <p class="web-app-note" id="browserStatus" role="status">Opening the Google link you provided. Some websites do not allow embedded viewing.</p>',
-      '  <iframe id="browserFrame" title="Horizon Browser page" src="about:blank" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; autoplay"></iframe>',
+      '  <p class="web-app-note" id="browserStatus" role="status">Horizon Browser is ready. Websites open in a regular browser tab so they do not get stuck in a blocked frame.</p>',
+      '  <main class="browser-start-page">',
+      '    <section class="browser-start-card">',
+      '      <div class="browser-start-mark" aria-hidden="true">H</div>',
+      '      <span class="browser-start-eyebrow">HORIZON BROWSER</span>',
+      '      <h2>Search the web</h2>',
+      '      <p>Type a website or search words in the address bar above, then select Open. The page will open in your regular browser.</p>',
+      '      <button type="button" class="browser-google-button" data-browser-quick="https://www.google.com/">Open Google Search ↗</button>',
+      '      <div class="browser-open-fallback" id="browserOpenFallback" hidden>',
+      '        <strong>Your browser blocked the new tab.</strong>',
+      '        <p>Use this link to open the page.</p>',
+      '        <a id="browserOpenLink" href="https://www.google.com/" target="_blank" rel="noopener noreferrer">Open page ↗</a>',
+      '      </div>',
+      '      <p class="browser-start-footnote">Some websites do not allow embedding inside other pages. Horizon uses your regular browser for those sites.</p>',
+      '    </section>',
+      '  </main>',
       '</div>'
     ].join('');
 
@@ -629,22 +641,39 @@
     browserHistoryIndex = -1;
     browserCurrentUrl = safeStartUrl;
     loadBrowserAddress(safeStartUrl);
-    const frame = $('#browserFrame');
-    if (frame) {
-      frame.addEventListener('load', () => {
-        if (activeAppId !== 'browser') return;
-        setBrowserStatus('The page frame finished a navigation request. If the page stays blank, choose “Open in full browser”.');
-      });
-    }
     const address = $('#browserAddress');
     if (address) address.focus();
   }
 
-  function openBrowserInNewTab() {
-    if (!browserCurrentUrl) return;
-    const opened = window.open(browserCurrentUrl, '_blank');
-    if (opened) opened.opener = null;
-    setBrowserStatus('Opening the current page in a separate browser tab. Pop-up permissions may apply.');
+  function openBrowserInNewTab(value) {
+    const address = typeof value === 'string' ? loadBrowserAddress(value) : browserCurrentUrl;
+    if (!address) return;
+
+    const fallback = $('#browserOpenFallback');
+    const fallbackLink = $('#browserOpenLink');
+    if (fallbackLink) {
+      fallbackLink.href = address;
+      try {
+        fallbackLink.textContent = 'Open ' + new URL(address).hostname + ' ↗';
+      } catch (_) {
+        fallbackLink.textContent = 'Open page ↗';
+      }
+    }
+    if (fallback) fallback.hidden = true;
+
+    let opened = null;
+    try {
+      opened = window.open(address, '_blank');
+    } catch (_) {
+      opened = null;
+    }
+    if (opened) {
+      opened.opener = null;
+      setBrowserStatus('Opened ' + new URL(address).hostname + ' in a new browser tab.');
+    } else {
+      if (fallback) fallback.hidden = false;
+      setBrowserStatus('Your browser blocked the new tab. Use the Open page link below or allow pop-ups for this site.');
+    }
   }
 
   function startBrowserFpsMeter() {
@@ -685,18 +714,16 @@
     const fpsAction = event.target.closest('[data-fps-action]');
     const graphics = event.target.closest('[data-open-graphics]');
     const browserAction = event.target.closest('[data-browser-action]');
+    const browserQuick = event.target.closest('[data-browser-quick]');
+
+    if (browserQuick) openBrowserInNewTab(browserQuick.dataset.browserQuick);
 
     if (browserAction) {
       const action = browserAction.dataset.browserAction;
       if (action === 'back') moveBrowserHistory(-1);
       if (action === 'forward') moveBrowserHistory(1);
-      if (action === 'reload') {
-        const frame = $('#browserFrame');
-        if (frame) frame.src = browserCurrentUrl;
-        setBrowserStatus('Reloading current page…');
-      }
-      if (action === 'home') loadBrowserAddress('https://www.google.com/');
-      if (action === 'external') openBrowserInNewTab();
+      if (action === 'reload' || action === 'external') openBrowserInNewTab();
+      if (action === 'home') openBrowserInNewTab('https://www.google.com/');
     }
 
     if (game && game.dataset.launchGame === '2048') launch2048Game();
@@ -717,7 +744,7 @@
   appWindowBody.addEventListener('submit', event => {
     if (event.target && event.target.id === 'browserForm') {
       event.preventDefault();
-      loadBrowserAddress($('#browserAddress').value);
+      openBrowserInNewTab($('#browserAddress').value);
     }
   });
 
