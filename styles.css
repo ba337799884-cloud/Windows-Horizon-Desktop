@@ -303,10 +303,11 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 
 
 /* Classic desktop shell */
-.desktop-icons{position:absolute;z-index:2;left:18px;top:76px;display:flex;flex-direction:column;gap:9px;width:82px}
-.desktop-icon{width:78px;min-height:78px;padding:7px 3px 5px;border:1px solid transparent;border-radius:5px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;color:#fff;font-size:10px;line-height:1.2;text-align:center;text-shadow:0 1px 4px #06152b,0 2px 8px #06152b;cursor:default;user-select:none}
+.desktop-icons{position:absolute;z-index:2;left:18px;right:18px;top:76px;bottom:70px;width:auto;height:auto;display:block;pointer-events:none;touch-action:none}
+.desktop-icon{position:absolute;left:0;top:0;width:78px;height:78px;min-height:78px;padding:7px 3px 5px;border:1px solid transparent;border-radius:5px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;color:#fff;font-size:10px;line-height:1.2;text-align:center;text-shadow:0 1px 4px #06152b,0 2px 8px #06152b;cursor:grab;user-select:none;touch-action:none;pointer-events:auto}
 .desktop-icon:hover{background:#ffffff16;border-color:#ffffff20}
 .desktop-icon.selected{background:#75bfff32;border-color:#b9e0ff62}
+.desktop-icon.dragging{z-index:12;cursor:grabbing;background:#75bfff55;border-color:#c8e7ffb0;box-shadow:0 8px 20px #06152b55}
 .desktop-icon-picture{width:38px;height:38px;display:grid;place-items:center;filter:drop-shadow(0 4px 5px #07132655)}
 .desktop-icon-picture svg{width:32px;height:32px;stroke-width:1.5}
 .pc-icon{color:#cce8ff}
