@@ -43,7 +43,7 @@ function resolveRequestPath(requestUrl) {
   }
 
   if (pathname.includes(String.fromCharCode(0))) return null;
-  const relativePath = pathname === '/' ? 'index.html' : pathname.replace(/^\\/+/, '');
+  const relativePath = pathname === '/' ? 'index.html' : (pathname.startsWith('/') ? pathname.slice(1) : pathname);
   const filePath = path.resolve(ROOT, relativePath);
 
   if (filePath !== ROOT && !filePath.startsWith(ROOT + path.sep)) return null;
