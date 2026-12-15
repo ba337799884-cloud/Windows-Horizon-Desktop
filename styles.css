@@ -740,3 +740,46 @@ body[data-theme="light"] .care-card,body[data-theme="light"] .care-disclaimer{ba
   .browser-toolbar .browser-external{flex:1 1 auto}
   .browser-app iframe{min-height:220px}
 }
+
+
+/* eFootball launcher */
+.desktop-efootball-mark,.efootball-logo{display:grid;place-items:center;border-radius:8px;background:linear-gradient(145deg,#25b98b,#136a66);color:#fff;font-weight:900;letter-spacing:-.08em;box-shadow:0 2px 7px #0005}
+.desktop-efootball-mark{width:32px;height:32px;font-size:14px}
+.efootball-logo{width:27px;height:27px;font-size:12px}
+.efootball-app{max-width:980px;margin:0 auto}
+.efootball-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 190px;align-items:center;gap:18px;overflow:hidden;padding:26px;border:1px solid #43d3a42e;border-radius:15px;background:radial-gradient(circle at 82% 46%,#1b846d65,transparent 25%),linear-gradient(120deg,#092d2d,#123f4d 58%,#192e52)}
+.efootball-hero-copy{position:relative;z-index:1}
+.efootball-eyebrow{font-size:9px;letter-spacing:.16em;color:#7de4c1;font-weight:800}
+.efootball-hero h2{font-size:34px;letter-spacing:-.05em;margin:7px 0}
+.efootball-hero p{max-width:560px;color:#d1e1e8;font-size:12px;line-height:1.65;margin:0}
+.efootball-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.efootball-button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 14px;border-radius:7px;font-size:11px;font-weight:750;text-decoration:none}
+.efootball-button.primary{background:#76e0bb;color:#092d2a}
+.efootball-button.primary:hover{background:#a0f0d4}
+.efootball-button.secondary{border:1px solid #c4e9e0a6;background:#ffffff0b;color:#f2fffb}
+.efootball-button.secondary:hover{background:#ffffff1b}
+.efootball-ball-art{position:relative;width:142px;height:142px;justify-self:center;border-radius:50%;background:radial-gradient(circle at 34% 27%,#fff 0 8%,#dce7e6 40%,#849b9d 76%,#435f68 100%);box-shadow:0 16px 35px #020d1d80,inset -12px -15px 22px #19394865}
+.efootball-ball-art:before{content:"";position:absolute;inset:25%;border:10px solid #26343c;border-radius:32% 45% 38% 42%;transform:rotate(22deg);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.efootball-ball-art:after{content:"";position:absolute;inset:5px;border:1px solid #ffffff65;border-radius:50%}
+.efootball-ball-art span{position:absolute;width:34px;height:34px;left:54px;top:54px;border-radius:50%;background:#26343c;clip-path:polygon(50% 0,95% 35%,78% 90%,22% 90%,5% 35%)}
+.efootball-ball-art i{position:absolute;width:19px;height:19px;left:18px;top:45px;border-radius:50%;background:#26343c;clip-path:polygon(50% 0,95% 35%,78% 90%,22% 90%,5% 35%)}
+.efootball-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}
+.efootball-info-card{border:1px solid var(--line);border-radius:10px;background:#ffffff07;padding:15px}
+.efootball-card-label{display:block;font-size:9px;letter-spacing:.14em;color:var(--muted);font-weight:750;margin-bottom:8px}
+.efootball-info-card strong{font-size:14px}
+.efootball-info-card p{font-size:10px;line-height:1.5;color:var(--muted);margin:6px 0 0}
+.efootball-requirements{border:1px solid var(--line);border-radius:11px;padding:17px;background:#ffffff05}
+.efootball-requirements h3{font-size:16px;margin:5px 0 12px}
+.efootball-requirement-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.efootball-requirement-list div{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-top:1px solid var(--line)}
+.efootball-requirement-list span{font-size:10px;color:var(--muted)}
+.efootball-requirement-list strong{font-size:11px;line-height:1.45}
+.efootball-note{font-size:10px;line-height:1.6;color:var(--muted);margin:13px 1px}
+.efootball-official-link a{font-size:10px;color:var(--accent);text-decoration:none}
+.efootball-app-logo{background:linear-gradient(135deg,#24b78a,#176d68);color:#fff;font-size:15px;border-radius:7px;font-weight:900}
+@media(max-width:700px){
+  .efootball-hero{grid-template-columns:1fr;padding:19px}
+  .efootball-ball-art{display:none}
+  .efootball-info-grid{grid-template-columns:1fr}
+  .efootball-requirement-list{grid-template-columns:1fr}
+}
