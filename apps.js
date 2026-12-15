@@ -89,6 +89,5 @@
     if (event.target.closest('button')) return;
     maximize($('[data-app-action="maximize"]', win));
   });
-  document.addEventListener('keydown',event=>{if(event.altKey&&event.key==='F4'&&!win.hidden&&!win.classList.contains('minimized')){event.preventDefault();close();}});
   window.addEventListener('resize',()=>{if(win.hidden||win.classList.contains('minimized')||win.classList.contains('maximized'))return;const r=win.getBoundingClientRect();if(r.right>innerWidth||r.bottom>innerHeight-45)center();});
 })();
