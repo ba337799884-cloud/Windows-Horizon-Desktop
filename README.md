@@ -9,7 +9,8 @@ A Windows-inspired desktop experience that runs as a static website in your brow
 - The Start menu opens automatically after boot, with a search field, pinned tiles, recommended items, user profile, and power icon.
 - A centered taskbar with Start, search, task view, pinned visual shortcuts, and system tray.
 - A centered Games app with 2048 loaded from the selected BlazerGames repository.
-- A centered Graphics AI helper with safe, interactive FPS and graphics suggestions, DLSS guidance, and a link to an open-source FPS monitor.
+- A centered FPS Booster guide with safe, interactive recommendations and a GitHub FPS-monitor reference.
+- A centered Graphics AI helper with interactive graphics suggestions and DLSS guidance.
 - A visual Settings window with Home, Display, Personalization, System Information, and a safe Windows Optimization Guide.
 - A browser-only review checklist for power mode, startup apps, storage, and per-app graphics.
 - Clear reminders to keep Windows security protections enabled.
