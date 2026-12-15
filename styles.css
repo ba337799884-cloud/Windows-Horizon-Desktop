@@ -713,3 +713,11 @@ body[data-theme="light"] .care-card,body[data-theme="light"] .care-disclaimer{ba
 .web-app iframe{width:100%;flex:1;min-height:320px;border:0;background:#fff}
 .fps-booster-logo{background:linear-gradient(145deg,#26a88b,#246aab);color:white;border-radius:7px;font-size:16px}
 @media(max-width:600px){.web-toolbar{flex-wrap:wrap}.web-toolbar input{flex-basis:100%}.web-toolbar button{flex:1}}
+
+.desktop-game-mark,.desktop-ai-mark,.desktop-fps-mark{width:32px;height:32px;display:grid;place-items:center;border-radius:7px;box-shadow:0 2px 7px #0005;font-size:9px;font-weight:850}
+.desktop-game-mark{background:linear-gradient(145deg,#f6d48d,#c57b42);color:#50331d;font-size:10px}
+.desktop-ai-mark{background:linear-gradient(145deg,#8059dd,#237ecb);color:white;font-size:14px}
+.desktop-fps-mark{background:linear-gradient(145deg,#0f9b8f,#1764a8);color:white;font-size:9px}
+.fps-secondary{border:1px solid var(--line-strong);border-radius:6px;background:#ffffff08;color:var(--text);padding:9px 13px;font-size:11px;font-weight:700;cursor:pointer}
+.fps-secondary:hover{background:#ffffff16}
+.app-window-titlebar{touch-action:none}
