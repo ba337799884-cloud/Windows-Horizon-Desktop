@@ -82,6 +82,7 @@
   function openDesktop() {
     lockScreen.hidden = true;
     desktop.hidden = false;
+    initializeDesktopIcons();
     updateClock();
     updateSessionDetails();
     startMenu.hidden = false;
@@ -782,12 +783,135 @@
     }
   }
 
+  const DESKTOP_ICON_POSITION_KEY = 'horizon.desktopIconPositions.v1';
+  let suppressDesktopClickUntil = 0;
+
+  function clampDesktopIconPosition(icon, left, top, area) {
+    const maxLeft = Math.max(0, area.clientWidth - icon.offsetWidth);
+    const maxTop = Math.max(0, area.clientHeight - icon.offsetHeight);
+    return {
+      left: Math.max(0, Math.min(maxLeft, left)),
+      top: Math.max(0, Math.min(maxTop, top))
+    };
+  }
+
+  function readDesktopIconPositions() {
+    try {
+      const saved = localStorage.getItem(DESKTOP_ICON_POSITION_KEY);
+      return saved ? JSON.parse(saved) : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveDesktopIconPositions(silent = false) {
+    const area = $('#desktopIcons');
+    if (!area) return;
+    const positions = {};
+    $('.desktop-icon', area).forEach(icon => {
+      positions[icon.dataset.desktopItem] = {
+        left: Number.parseFloat(icon.style.left) || 0,
+        top: Number.parseFloat(icon.style.top) || 0
+      };
+    });
+    try {
+      localStorage.setItem(DESKTOP_ICON_POSITION_KEY, JSON.stringify(positions));
+    } catch (_) {
+      if (!silent) showToast('This browser did not allow saving icon positions.');
+    }
+  }
+
+  function initializeDesktopIcons() {
+    const area = $('#desktopIcons');
+    if (!area) return;
+    const icons = $('.desktop-icon', area);
+    const saved = readDesktopIconPositions();
+    const rowCount = Math.max(1, Math.floor((area.clientHeight + 10) / 88));
+
+    icons.forEach((icon, index) => {
+      const stored = saved && saved[icon.dataset.desktopItem];
+      const defaultPosition = {
+        left: Math.floor(index / rowCount) * 88,
+        top: (index % rowCount) * 88
+      };
+      const position = stored && Number.isFinite(stored.left) && Number.isFinite(stored.top)
+        ? clampDesktopIconPosition(icon, stored.left, stored.top, area)
+        : clampDesktopIconPosition(icon, defaultPosition.left, defaultPosition.top, area);
+      icon.style.left = position.left + 'px';
+      icon.style.top = position.top + 'px';
+    });
+  }
+
+  function keepDesktopIconsInView() {
+    const area = $('#desktopIcons');
+    if (!area) return;
+    $('.desktop-icon', area).forEach(icon => {
+      const position = clampDesktopIconPosition(
+        icon,
+        Number.parseFloat(icon.style.left) || 0,
+        Number.parseFloat(icon.style.top) || 0,
+        area
+      );
+      icon.style.left = position.left + 'px';
+      icon.style.top = position.top + 'px';
+    });
+    saveDesktopIconPositions(true);
+  }
+
+  $('#desktopIcons').addEventListener('pointerdown', event => {
+    const icon = event.target.closest('.desktop-icon');
+    if (!icon || event.button !== 0) return;
+
+    const area = $('#desktopIcons');
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const startLeft = Number.parseFloat(icon.style.left) || 0;
+    const startTop = Number.parseFloat(icon.style.top) || 0;
+    const pointerId = event.pointerId;
+    let moved = false;
+
+    const onMove = moveEvent => {
+      if (moveEvent.pointerId !== pointerId) return;
+      const deltaX = moveEvent.clientX - startX;
+      const deltaY = moveEvent.clientY - startY;
+      if (!moved && Math.hypot(deltaX, deltaY) < 5) return;
+      moved = true;
+      moveEvent.preventDefault();
+      icon.classList.add('dragging');
+      const next = clampDesktopIconPosition(icon, startLeft + deltaX, startTop + deltaY, area);
+      icon.style.left = next.left + 'px';
+      icon.style.top = next.top + 'px';
+    };
+
+    const finish = upEvent => {
+      if (upEvent && upEvent.pointerId !== pointerId) return;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', finish);
+      window.removeEventListener('pointercancel', finish);
+      icon.classList.remove('dragging');
+      if (moved) {
+        suppressDesktopClickUntil = Date.now() + 450;
+        $('.desktop-icon', area).forEach(item => item.classList.toggle('selected', item === icon));
+        saveDesktopIconPositions();
+      }
+    };
+
+    window.addEventListener('pointermove', onMove, {passive:false});
+    window.addEventListener('pointerup', finish);
+    window.addEventListener('pointercancel', finish);
+  });
+
   $('#desktopIcons').addEventListener('click', event => {
+    if (Date.now() < suppressDesktopClickUntil) {
+      event.preventDefault();
+      return;
+    }
     const icon = event.target.closest('[data-desktop-item]');
     if (!icon) return;
-    $$('.desktop-icon').forEach(item => item.classList.toggle('selected', item === icon));
+    $('.desktop-icon').forEach(item => item.classList.toggle('selected', item === icon));
   });
   $('#desktopIcons').addEventListener('dblclick', event => {
+    if (Date.now() < suppressDesktopClickUntil) return;
     const icon = event.target.closest('[data-desktop-item]');
     if (!icon) return;
     if (icon.dataset.desktopItem === 'settings') {
@@ -1111,6 +1235,7 @@
 
   window.addEventListener('resize', () => {
     updateSessionDetails();
+    keepDesktopIconsInView();
     [settingsWindow, systemWindow, filePreviewWindow, appWindow].forEach(win => {
       if (!win || win.hidden || win.classList.contains('minimized') || win.classList.contains('maximized')) return;
       const rect = win.getBoundingClientRect();
