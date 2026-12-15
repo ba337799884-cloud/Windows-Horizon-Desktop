@@ -732,13 +732,27 @@ body[data-theme="light"] .care-card,body[data-theme="light"] .care-disclaimer{ba
 .browser-toolbar .browser-go{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 .browser-toolbar .browser-external{white-space:nowrap;background:#ffffff0c;color:var(--text)}
 .browser-app .web-app-note{padding:7px 11px;min-height:31px}
-.browser-app iframe{min-height:240px;flex:1;width:100%;border:0;background:#fff}
+.browser-start-page{flex:1;min-height:300px;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#3689d022,transparent 58%),var(--panel-solid)}
+.browser-start-card{width:min(620px,100%);padding:34px 28px;text-align:center;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#ffffff0c,#ffffff04);box-shadow:0 18px 44px #0002}
+.browser-start-mark{width:54px;height:54px;margin:0 auto 14px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,#1676c5,#21a5b7);color:#fff;font-size:26px;font-weight:850;box-shadow:0 8px 20px #1676c555}
+.browser-start-eyebrow{font-size:9px;letter-spacing:.18em;color:var(--accent);font-weight:800}
+.browser-start-card h2{margin:8px 0;font-size:27px;letter-spacing:-.04em;color:var(--text)}
+.browser-start-card>p{max-width:450px;margin:0 auto 17px;font-size:11px;line-height:1.65;color:var(--muted)}
+.browser-google-button{border:0;border-radius:7px;padding:11px 17px;background:var(--accent);color:#081321;font-size:11px;font-weight:800;cursor:pointer}
+.browser-google-button:hover{filter:brightness(1.08)}
+.browser-open-fallback{margin:18px auto 0;padding:12px;border:1px solid #d5a64d66;border-radius:8px;background:#d5a64d12}
+.browser-open-fallback[hidden]{display:none}
+.browser-open-fallback strong{font-size:11px;color:var(--text)}
+.browser-open-fallback p{margin:5px 0;font-size:10px;color:var(--muted)}
+.browser-open-fallback a{font-size:11px;color:var(--accent);font-weight:750}
+.browser-start-card .browser-start-footnote{margin:19px auto 0;font-size:9px;color:var(--muted)}
 .browser-app-logo{background:linear-gradient(135deg,#1676c5,#21a5b7);color:#fff;font-size:17px;border-radius:7px}
 @media(max-width:700px){
   .browser-toolbar{flex-wrap:wrap}
   .browser-toolbar input{flex:1 1 calc(100% - 80px);min-width:0}
   .browser-toolbar .browser-external{flex:1 1 auto}
-  .browser-app iframe{min-height:220px}
+  .browser-start-page{padding:14px;min-height:260px}
+  .browser-start-card{padding:25px 17px}
 }
 
 
