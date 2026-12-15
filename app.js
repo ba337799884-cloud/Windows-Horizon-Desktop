@@ -176,6 +176,8 @@
     if (element === $('#appWindow')) {
       $('#appLauncher').hidden = true;
       $('#appLauncher').classList.remove('active');
+      const gameFrame = $('#gamesFrame');
+      if (gameFrame) gameFrame.src = 'about:blank';
     }
     if (element === filePreviewWindow) {
       const objectUrl = element.dataset.objectUrl;
