@@ -55,7 +55,7 @@
     });
   }
   function notify(message) { if (!toast) return; toast.textContent=message; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.classList.remove('show'),2400); }
-  $('[data-start-app="Games"],[data-start-app="Graphics AI"],[data-start-app="FPS Booster"]').forEach(button => {
+  $('[data-start-app="Edge"],[data-start-app="Games"],[data-start-app="Graphics AI"],[data-start-app="FPS Booster"]').forEach(button => {
     button.addEventListener('click',event=>{ event.preventDefault(); event.stopPropagation(); open(button.dataset.startApp); });
   });
   const appSearch = $('#startSearch');
