@@ -353,7 +353,7 @@
   makeResizableWindow(systemWindow, $('[data-window-drag="explorer"]'));
   makeResizableWindow(filePreviewWindow, $('[data-window-drag="viewer"]'));
   makeResizableWindow($('#appWindow'), $('[data-window-drag="app"]'));
-  $('[data-window-drag]').forEach(handle => {
+  $$('[data-window-drag]').forEach(handle => {
     handle.addEventListener('dblclick', event => {
       if (event.target.closest('button,input,label')) return;
       const kind = handle.dataset.windowDrag;
@@ -578,7 +578,7 @@
   $('#desktopIcons').addEventListener('click', event => {
     const icon = event.target.closest('[data-desktop-item]');
     if (!icon) return;
-    $$('.desktop-icon').forEach(item => item.classList.toggle('selected', item === icon));
+    $$$('.desktop-icon').forEach(item => item.classList.toggle('selected', item === icon));
   });
   $('#desktopIcons').addEventListener('dblclick', event => {
     const icon = event.target.closest('[data-desktop-item]');
@@ -613,7 +613,7 @@
     const item = event.target.closest('[data-file-index]');
     if (item) {
       selectedExplorerFile = explorerFiles[Number(item.dataset.fileIndex)] || null;
-      $$('.explorer-file-item').forEach(row => row.classList.toggle('selected', row === item));
+      $$$('.explorer-file-item').forEach(row => row.classList.toggle('selected', row === item));
     }
   });
   systemWindowContent.addEventListener('dblclick', event => {
@@ -625,7 +625,7 @@
   $('#systemBack').addEventListener('click', () => openSystemWindow('this-pc'));
   $('#systemForward').addEventListener('click', () => showToast('No next location in this preview.'));
 
-  $('[data-app-action]').forEach(button => {
+  $$('[data-app-action]').forEach(button => {
     button.addEventListener('click', () => {
       const action = button.dataset.appAction;
       if (action === 'close') closeWindow(appWindow);
@@ -643,7 +643,7 @@
     $('#appLauncher').classList.add('active');
   });
 
-  $('[data-system-action]').forEach(button => {
+  $$('[data-system-action]').forEach(button => {
     button.addEventListener('click', () => {
       const action = button.dataset.systemAction;
       if (action === 'close') {
@@ -658,7 +658,7 @@
     });
   });
 
-  $$('[data-viewer-action]').forEach(button => {
+  $$$('[data-viewer-action]').forEach(button => {
     button.addEventListener('click', () => {
       const action = button.dataset.viewerAction;
       if (action === 'close') closeWindow(filePreviewWindow);
@@ -694,8 +694,8 @@
   function navigate(section) {
     const target = $('[data-page="' + section + '"]');
     if (!target) return;
-    $$('.settings-page').forEach(page => page.classList.toggle('active', page === target));
-    $$('.nav-item').forEach(item => {
+    $$$('.settings-page').forEach(page => page.classList.toggle('active', page === target));
+    $$$('.nav-item').forEach(item => {
       const active = item.dataset.section === section;
       item.classList.toggle('active', active);
       if (active) item.setAttribute('aria-current', 'page');
@@ -711,9 +711,9 @@
     if (button) navigate(button.dataset.section);
   });
 
-  $$('[data-open-section]').forEach(button => button.addEventListener('click', () => navigate(button.dataset.openSection)));
+  $$$('[data-open-section]').forEach(button => button.addEventListener('click', () => navigate(button.dataset.openSection)));
 
-  $$('[data-window-action]').forEach(button => {
+  $$$('[data-window-action]').forEach(button => {
     button.addEventListener('click', () => {
       const action = button.dataset.windowAction;
       if (action === 'minimize') setWindowVisible(false);
@@ -758,7 +758,7 @@
     if (action) showToast(action.dataset.startAction === 'power' ? 'Power options are visual only in this preview.' : 'This Start-menu section is a visual preview.');
   });
 
-  $$('[data-taskbar-action]').forEach(button => button.addEventListener('click', () => {
+  $$$('[data-taskbar-action]').forEach(button => button.addEventListener('click', () => {
     showToast(button.dataset.taskbarAction + ' is shown for desktop styling only.');
   }));
 
@@ -797,35 +797,35 @@
 
   function setTheme(theme) {
     document.body.dataset.theme = theme;
-    $$('[data-theme-choice]').forEach(button => button.classList.toggle('selected', button.dataset.themeChoice === theme));
+    $$$('[data-theme-choice]').forEach(button => button.classList.toggle('selected', button.dataset.themeChoice === theme));
     const themeName = theme === 'dark' ? 'Dark' : 'Light';
     $('#quickTheme').querySelector('span').textContent = themeName;
     $('#quickTheme').querySelector('svg use').setAttribute('href', theme === 'dark' ? '#i-moon' : '#i-sun');
   }
 
-  $$('[data-theme-choice]').forEach(button => button.addEventListener('click', () => setTheme(button.dataset.themeChoice)));
+  $$$('[data-theme-choice]').forEach(button => button.addEventListener('click', () => setTheme(button.dataset.themeChoice)));
   $('#quickTheme').addEventListener('click', () => setTheme(document.body.dataset.theme === 'dark' ? 'light' : 'dark'));
 
-  $$('[data-accent]').forEach(button => {
+  $$$('[data-accent]').forEach(button => {
     button.addEventListener('click', () => {
       const color = button.dataset.accent;
       document.documentElement.style.setProperty('--accent', color);
       const rgb = color.match(/[a-f0-9]{2}/gi).map(value => parseInt(value, 16));
       document.documentElement.style.setProperty('--accent-rgb', rgb.join(','));
-      $$('[data-accent]').forEach(item => item.classList.toggle('active', item === button));
+      $$$('[data-accent]').forEach(item => item.classList.toggle('active', item === button));
     });
   });
 
-  $$('[data-wallpaper-choice]').forEach(button => {
+  $$$('[data-wallpaper-choice]').forEach(button => {
     button.addEventListener('click', () => {
       const wallpaper = button.dataset.wallpaperChoice;
       document.body.dataset.wallpaper = wallpaper;
       desktop.dataset.wallpaper = wallpaper;
-      $$('[data-wallpaper-choice]').forEach(item => item.classList.toggle('active', item === button));
+      $$$('[data-wallpaper-choice]').forEach(item => item.classList.toggle('active', item === button));
     });
   });
 
-  $$('[data-quick-toggle]').forEach(button => {
+  $$$('[data-quick-toggle]').forEach(button => {
     button.addEventListener('click', () => {
       const active = button.getAttribute('aria-pressed') !== 'true';
       button.setAttribute('aria-pressed', String(active));
