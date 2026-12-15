@@ -47,4 +47,4 @@ Plain HTML, CSS, and JavaScript. No framework, build system, external fonts, or 
 
 ## Horizon Browser
 
-The desktop Browser app includes an address/search bar, Google search, back/forward/reload/home controls, an embedded page frame, and an option to open the current page in the user's normal browser. It starts with the Google redirect link supplied for this build. Some websites block iframe embedding with their own security policies, so those sites must be opened in the normal browser tab. This is a lightweight browser window inside the Horizon website, not a replacement for Chrome, Edge, or a full browser engine.
+The desktop Browser app has an address/search bar, Google search, back/forward, reopen, and home controls. It opens websites in a new tab in the user's normal browser instead of trying to embed them in an iframe. This avoids blank pages caused by websites that block embedded viewing. GitHub Pages is a static website and cannot replace Chrome, Edge, or a full browser engine. If pop-ups are blocked, the Browser app displays a direct link to open the page.
