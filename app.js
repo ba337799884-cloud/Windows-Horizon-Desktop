@@ -436,7 +436,7 @@
       '  <section class="efootball-warning" role="note">',
       '    <strong>Current Windows 11 startup notice · December 3, 2026</strong>',
       '    <p>KONAMI says it is investigating an issue that may stop the Steam version from starting on Windows 11. The Launch button can open Steam, but the game itself may still fail to start while this issue remains.</p>',
-      '    <a href="https://www.konami.com/efootball/en-us/topic/news/6193" target="_blank" rel="noopener noreferrer">Read KONAMI’s notice ↗</a>
+      '    <a href="https://www.konami.com/efootball/en-us/topic/news/6193" target="_blank" rel="noopener noreferrer">Read the KONAMI notice ↗</a>',
       '  </section>',
       '  <p class="efootball-note">Steam must be installed. The Launch button asks your device to open Steam; it works only when Steam is available and the game is installed. Otherwise, use Get it on Steam. Horizon cannot download, stream, or run the full game inside this webpage.</p>',
       '  <p class="efootball-official-link"><a href="https://www.konami.com/efootball/en/" target="_blank" rel="noopener noreferrer">Official Konami eFootball website ↗</a></p>',
