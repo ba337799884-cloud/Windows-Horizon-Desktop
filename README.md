@@ -10,6 +10,7 @@ A Windows-inspired desktop experience that runs as a static website in your brow
 - A centered taskbar with Start, search, task view, pinned visual shortcuts, and system tray.
 - An in-window Edge-style browser with the supplied website link preloaded and an open-in-new-tab fallback.
 - A centered Games app with 2048 loaded from the selected BlazerGames repository.
+- An eFootball launcher that opens the official Steam game page or hands off to the installed Windows game through Steam.
 - A centered FPS Booster app with a live Horizon-page FPS meter, safe Windows gaming checks and a GitHub FPS-monitor reference.
 - A centered Graphics AI helper with resolution-based DLSS suggestions for supported games.
 - A visual Settings window with Home, Display, Personalization, System Information, and a safe Windows Optimization Guide.
@@ -26,7 +27,7 @@ A Windows-inspired desktop experience that runs as a static website in your brow
 
 ## What it does not do
 
-Windows Horizon is a visual web experience, not a Windows operating system or native system optimizer. The 2048 puzzle runs inside the website. The FPS meter measures this page only, not other games. Graphics AI provides DLSS guidance but does not run an AI upscaler, inject into games, change Windows settings, edit the registry, alter drivers, or control hardware. The GitHub FPS project is an external Windows program and is not installed or launched by Horizon.
+Windows Horizon is a visual web experience, not a Windows operating system or native system optimizer. The 2048 puzzle runs inside the website. eFootball is not bundled or emulated: its launcher opens the official Steam listing or the installed Steam game using its app link. The FPS meter measures this page only, not other games. Graphics AI provides DLSS guidance but does not run an AI upscaler, inject into games, change Windows settings, edit the registry, alter drivers, or control hardware. The GitHub FPS project is an external Windows program and is not installed or launched by Horizon.
 
 ## Run locally
 
