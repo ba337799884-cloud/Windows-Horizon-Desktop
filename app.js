@@ -177,7 +177,9 @@
       $('#appLauncher').hidden = true;
       $('#appLauncher').classList.remove('active');
       const gameFrame = $('#gamesFrame');
+      const webFrame = $('#webFrame');
       if (gameFrame) gameFrame.src = 'about:blank';
+      if (webFrame) webFrame.src = 'about:blank';
     }
     if (element === filePreviewWindow) {
       const objectUrl = element.dataset.objectUrl;
