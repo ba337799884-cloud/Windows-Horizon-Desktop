@@ -50,6 +50,32 @@
   $$('[data-start-app="Games"],[data-start-app="Graphics AI"]').forEach(button => {
     button.addEventListener('click',event=>{ event.preventDefault(); event.stopPropagation(); open(button.dataset.startApp); });
   });
+  const appSearch = $('#startSearch');
+  if (appSearch) appSearch.addEventListener('keydown', event => {
+    if (event.key !== 'Enter') return;
+    const query = event.currentTarget.value.trim().toLowerCase();
+    const match = query === 'games' || query === 'game' ? 'Games' :
+      query.includes('graphics') || query.includes('fps') ? 'Graphics AI' : '';
+    if (!match) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const wasClosed = win.hidden;
+    activeApp = match;
+    $('#appWindowTitle').textContent = match;
+    $('#appWindowIcon').textContent = match === 'Games' ? 'G' : '✦';
+    body.innerHTML = match === 'Games' ? gamesMarkup() : graphicsMarkup();
+    win.hidden = false;
+    win.classList.remove('minimized');
+    if (wasClosed) center();
+    launcher.hidden = false;
+    launcher.classList.add('active');
+    closeStart();
+    focus();
+    if (match === 'Games') attachGames();
+    else attachGraphics();
+    event.currentTarget.value = '';
+  }, true);
+
   appLauncher.addEventListener('click',()=>{ winRestore(); });
   function winRestore() { const hidden=win.hidden; win.hidden=false; win.classList.remove('minimized'); if (hidden) center(); focus(); launcher.classList.add('active'); }
   $$('[data-app-action]').forEach(button=>button.addEventListener('click',()=>{
