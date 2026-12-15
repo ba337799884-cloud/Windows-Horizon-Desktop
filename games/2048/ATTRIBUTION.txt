@@ -1,0 +1,7 @@
+2048 is included from the user-selected BlazerGames repository.
+
+Original game: 2048 by Gabriele Cirulli.
+Source: https://github.com/beforeblazergithub/BlazerGames/tree/main/games/2048
+License: MIT. The full license text is in LICENSE.txt.
+
+The original game files are preserved in this folder. The HTML page was adjusted to remove unrelated external links and use local assets.
