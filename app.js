@@ -323,7 +323,7 @@
   makeResizableWindow(systemWindow, $('[data-window-drag="explorer"]'));
   makeResizableWindow(filePreviewWindow, $('[data-window-drag="viewer"]'));
   makeResizableWindow($('#appWindow'), $('[data-window-drag="app"]'));
-  $$('[data-window-drag]').forEach(handle => {
+  $('[data-window-drag]:not([data-window-drag="app"])').forEach(handle => {
     handle.addEventListener('dblclick', event => {
       if (event.target.closest('button,input,label')) return;
       const kind = handle.dataset.windowDrag;
