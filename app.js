@@ -154,8 +154,18 @@
 
   function restoreWindow(element) {
     if (!element) return;
+    const wasClosed = element.hidden;
     element.hidden = false;
     element.classList.remove('minimized');
+    if (wasClosed) {
+      element.style.left = '50%';
+      element.style.top = '50%';
+      element.style.right = 'auto';
+      element.style.bottom = 'auto';
+      element.style.transform = 'translate(-50%, -50%)';
+      element.style.width = '';
+      element.style.height = '';
+    }
     focusWindow(element);
   }
 
@@ -312,12 +322,13 @@
   makeResizableWindow(settingsWindow, $('[data-window-drag="settings"]'));
   makeResizableWindow(systemWindow, $('[data-window-drag="explorer"]'));
   makeResizableWindow(filePreviewWindow, $('[data-window-drag="viewer"]'));
+  makeResizableWindow($('#appWindow'), $('[data-window-drag="app"]'));
   $$('[data-window-drag]').forEach(handle => {
     handle.addEventListener('dblclick', event => {
       if (event.target.closest('button,input,label')) return;
       const kind = handle.dataset.windowDrag;
-      const target = kind === 'settings' ? settingsWindow : kind === 'explorer' ? systemWindow : filePreviewWindow;
-      const button = target.querySelector('[data-window-action="maximize"],[data-system-action="maximize"],[data-viewer-action="maximize"]');
+      const target = kind === 'settings' ? settingsWindow : kind === 'explorer' ? systemWindow : kind === 'app' ? $('#appWindow') : filePreviewWindow;
+      const button = target.querySelector('[data-window-action="maximize"],[data-system-action="maximize"],[data-viewer-action="maximize"],[data-app-action="maximize"]');
       toggleWindowMaximize(target, button);
     });
   });
