@@ -173,6 +173,10 @@
     if (!element) return;
     element.hidden = true;
     element.classList.remove('minimized', 'maximized');
+    if (element === $('#appWindow')) {
+      $('#appLauncher').hidden = true;
+      $('#appLauncher').classList.remove('active');
+    }
     if (element === filePreviewWindow) {
       const objectUrl = element.dataset.objectUrl;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
@@ -529,7 +533,7 @@
     if (event.key === 'Escape') closeFlyouts();
     if (event.altKey && event.key === 'F4') {
       event.preventDefault();
-      const windows = [filePreviewWindow, systemWindow, settingsWindow];
+      const windows = [$('#appWindow'), filePreviewWindow, systemWindow, settingsWindow];
       const topWindow = windows.filter(win => win && !win.hidden && !win.classList.contains('minimized'))
         .sort((a,b)=>Number(b.style.zIndex || 0)-Number(a.style.zIndex || 0))[0];
       if (topWindow) closeWindow(topWindow);
