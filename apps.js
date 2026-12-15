@@ -1,0 +1,77 @@
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const win = $('#appWindow');
+  const body = $('#appWindowBody');
+  const launcher = $('#appLauncher');
+  const toast = $('#desktopToast');
+  if (!win || !body || !launcher) { console.error('Horizon apps: app window markup is missing.'); return; }
+  const gameRepo = 'https://github.com/beforeblazergithub/BlazerGames';
+  const gameUrl = 'https://cdn.jsdelivr.net/gh/beforeblazergithub/BlazerGames@main/games/2048/index.html';
+  const nvidiaUrl = 'https://www.nvidia.com/en-us/software/nvidia-app/';
+  const fpsRepo = 'https://github.com/Icaruk/open-perf-hud';
+  let activeApp = ''; let z = 50; let toastTimer = 0;
+  function notify(message) { if (!toast) return; toast.textContent = message; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 2500); }
+  function center() { win.style.left = '50%'; win.style.top = '50%'; win.style.right = 'auto'; win.style.bottom = 'auto'; win.style.width = ''; win.style.height = ''; win.style.transform = 'translate(-50%, -50%)'; }
+  function focus() { if (!win.hidden && !win.classList.contains('minimized')) win.style.zIndex = String(++z); }
+  function open(name) { const wasHidden = win.hidden; activeApp = name; $('#appWindowTitle').textContent = name; $('#appWindowIcon').textContent = name === 'Games' ? 'G' : '✦'; body.innerHTML = name === 'Games' ? gamesMarkup() : graphicsMarkup(); win.hidden = false; win.classList.remove('minimized'); if (wasHidden) center(); launcher.hidden = false; launcher.classList.add('active'); closeStart(); focus(); if (name === 'Games') attachGames(); else attachGraphics(); }
+  function closeStart() { const menu = $('#startMenu'); const start = $('#startButton'); if (menu) menu.hidden = true; if (start) start.setAttribute('aria-expanded', 'false'); }
+  function close() { const frame = $('#gamesFrame', body); if (frame) frame.src = 'about:blank'; win.hidden = true; win.classList.remove('minimized', 'maximized'); ['left','top','right','bottom','width','height','transform'].forEach(k => win.style[k] = ''); delete win.dataset.restoreGeometry; launcher.hidden = true; launcher.classList.remove('active'); activeApp = ''; }
+  function minimize() { win.classList.add('minimized'); launcher.classList.remove('active'); }
+  function maximize(button) { if (!win.classList.contains('maximized')) { const r = win.getBoundingClientRect(); win.dataset.restore = JSON.stringify({left:r.left,top:r.top,width:r.width,height:r.height}); win.classList.add('maximized'); ['left','top','right','bottom','width','height','transform'].forEach(k => win.style[k] = ''); } else { let p = null; try { p = JSON.parse(win.dataset.restore || 'null'); } catch (_) {} win.classList.remove('maximized'); if (p) { win.style.left = p.left+'px'; win.style.top = p.top+'px'; win.style.right='auto'; win.style.bottom='auto'; win.style.width=p.width+'px'; win.style.height=p.height+'px'; win.style.transform='none'; } else center(); delete win.dataset.restore; } if (button) button.setAttribute('aria-label', win.classList.contains('maximized') ? 'Restore window' : 'Maximize window'); focus(); }
+  function gamesMarkup() { return "<div class='app-content'><div class='games-app'><header class='games-heading'><div><span class='games-eyebrow'>HORIZON GAMES</span><h2>Game library</h2><p>Only games from the GitHub repository you selected appear here.</p></div><a class='games-source-link' href='"+gameRepo+"' target='_blank' rel='noopener noreferrer'>Source repository ↗</a></header><div class='games-card-grid' id='gamesLibrary'><article class='games-card'><div class='games-card-art'><div class='game-2048-art'><span>2</span><span>0</span><span>4</span><span>8</span></div></div><div class='games-card-copy'><span class='games-card-kicker'>NUMBER PUZZLE</span><h3>2048</h3><p>Join matching number tiles and build larger numbers.</p><div class='games-card-actions'><button type='button' id='play2048'>Play in this window</button><a href='"+gameRepo+"/tree/main/games/2048' target='_blank' rel='noopener noreferrer'>Game source</a></div><small>Included under its MIT license. <a href='"+gameRepo+"/blob/main/games/2048/LICENSE.txt' target='_blank' rel='noopener noreferrer'>View license</a>.</small></div></article></div><p class='games-source-note'>Only 2048 is included in this catalog.</p><section class='games-player' id='gamesPlayer' hidden><div class='games-player-toolbar'><button type='button' id='gamesBack'>← Game library</button><strong>2048</strong><a href='"+gameUrl+"' target='_blank' rel='noopener noreferrer'>Open separately ↗</a><button type='button' id='gamesReload'>Reload</button></div><iframe id='gamesFrame' title='2048 game from BlazerGames' loading='lazy' sandbox='allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-fullscreen' allow='fullscreen' referrerpolicy='no-referrer'></iframe></section></div></div>"; }
+  function graphicsMarkup() { return "<div class='app-content'><div class='graphics-app'><header class='graphics-heading'><span class='graphics-eyebrow'>PERFORMANCE CENTER</span><h2>Graphics AI</h2><p>Choose what is happening to get safe suggestions. This helper cannot change your computer settings.</p></header><div class='graphics-status-grid'><div class='graphics-status-card'><span>Mode</span><strong>Safe recommendations</strong><small>No registry edits, driver changes, or system scripts.</small></div><div class='graphics-status-card'><span>Live game FPS access</span><strong>Not available in a webpage</strong><small>This page cannot read another game's FPS or GPU usage.</small></div></div><section class='graphics-advisor'><div class='graphics-advisor-title'><span class='graphics-ai-icon'>✦</span><div><h3>Smart graphics helper</h3><p>Suggestions are generated locally from your choices, not by a remote AI model.</p></div></div><label class='graphics-field'>What are you noticing?<select id='graphicsProblem'><option value='low'>Low FPS</option><option value='stutter'>Stuttering or sudden lag</option><option value='blurry'>Blurry graphics</option><option value='hot'>High heat or loud fans</option></select></label><label class='graphics-field'>What matters most?<select id='graphicsGoal'><option value='balanced'>Balance graphics and FPS</option><option value='fps'>Higher FPS</option><option value='quality'>Better image quality</option></select></label><div class='graphics-recommendation' id='graphicsRecommendation' aria-live='polite'></div><button type='button' class='graphics-primary' id='copyGraphicsTips'>Copy these tips</button></section><section class='graphics-guide'><h3>Real AI graphics features</h3><p>DLSS works through supported games and NVIDIA drivers. This browser app cannot add DLSS to every game or turn it on globally.</p><div class='graphics-guide-row'><strong>NVIDIA App</strong><span>Check supported game optimizations, driver updates, and DLSS options.</span><a href='"+nvidiaUrl+"' target='_blank' rel='noopener noreferrer'>Official NVIDIA App ↗</a></div><div class='graphics-guide-row'><strong>DLSS mode</strong><span>For supported games, try Balanced first. Try Performance if FPS is still low, or Quality if image detail matters more.</span></div><div class='graphics-guide-row'><strong>Frame Generation</strong><span>Use it only when your game and GPU support it. It can smooth displayed motion but does not replace a healthy base frame rate.</span></div><div class='graphics-guide-row'><strong>Heavy settings</strong><span>If FPS is low, test lower ray tracing and shadows one step at a time.</span></div></section><section class='graphics-guide'><h3>GitHub FPS monitor</h3><p>Open Perf HUD is an open-source FPS and system monitor. It measures performance; it is not an FPS booster, and this webpage cannot run its Windows program.</p><a class='graphics-github-link' href='"+fpsRepo+"' target='_blank' rel='noopener noreferrer'>View Open Perf HUD on GitHub ↗</a></section><p class='graphics-safety-note'>Keep Windows Security, Firewall, Secure Boot, and Windows Update enabled. Avoid unknown one-click booster scripts.</p></div></div>"; }
+  function advice(problem, goal) {
+    if (problem === 'low' && goal === 'fps') return '<strong>FPS-first suggestions</strong><ul><li>Try DLSS Balanced, then Performance in supported games.</li><li>Lower ray tracing and shadows one level.</li><li>Try Frame Generation only if your game supports it.</li></ul>';
+    if (problem === 'low' && goal === 'quality') return '<strong>Image-quality suggestions</strong><ul><li>Try DLSS Quality in supported games.</li><li>Lower ray tracing one level before lowering texture quality.</li><li>Keep output resolution matched to your display.</li></ul>';
+    if (problem === 'low') return '<strong>Balanced suggestions</strong><ul><li>Try DLSS Balanced in supported games.</li><li>Lower ray tracing or shadows one step.</li><li>Compare FPS and image quality after each change.</li></ul>';
+    if (problem === 'stutter') return '<strong>Stutter checks</strong><ul><li>Close browser tabs and programs you are not using.</li><li>Check that the game drive has free storage.</li><li>Let shader compilation finish after game or driver updates.</li><li>Check whether downloads are running in the background.</li></ul>';
+    if (problem === 'blurry') return '<strong>Image clarity suggestions</strong><ul><li>Try DLSS Quality instead of Performance.</li><li>Set game output resolution to match your display.</li><li>Adjust sharpening gently.</li></ul>';
+    return '<strong>Heat and fan-noise suggestions</strong><ul><li>Use the laptop on a hard, flat surface with vents unobstructed.</li><li>Try Balanced power mode if heat or fan noise is too high.</li><li>Reduce ray tracing or cap FPS if the laptop runs very hot.</li><li>Let it cool before another long session.</li></ul>';
+  }
+  function attachGames() {
+    const library = $('#gamesLibrary', body); const player = $('#gamesPlayer', body); const frame = $('#gamesFrame', body);
+    $('#play2048', body).addEventListener('click', () => { player.hidden=false; library.hidden=true; $('.games-source-note', body).hidden=true; frame.src=gameUrl; });
+    $('#gamesBack', body).addEventListener('click', () => { frame.src='about:blank'; player.hidden=true; library.hidden=false; $('.games-source-note', body).hidden=false; });
+    $('#gamesReload', body).addEventListener('click', () => { frame.src='about:blank'; setTimeout(() => { if (!player.hidden) frame.src=gameUrl; }, 50); });
+  }
+  function attachGraphics() {
+    const problem=$('#graphicsProblem',body); const goal=$('#graphicsGoal',body); const box=$('#graphicsRecommendation',body);
+    const update=()=>{ box.innerHTML=advice(problem.value,goal.value); };
+    problem.addEventListener('change',update); goal.addEventListener('change',update); update();
+    $('#copyGraphicsTips',body).addEventListener('click',async()=>{
+      try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(box.innerText); notify('Graphics tips copied.'); }
+        else { const t=document.createElement('textarea'); t.value=box.innerText; t.style.position='fixed'; t.style.opacity='0'; document.body.appendChild(t); t.select(); const ok=document.execCommand('copy'); t.remove(); notify(ok?'Graphics tips copied.':'Copy is not supported here.'); }
+      } catch (_) { notify('Copy is not available in this browser.'); }
+    });
+  }
+  function notify(message) { if (!toast) return; toast.textContent=message; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.classList.remove('show'),2400); }
+  $$('[data-start-app="Games"],[data-start-app="Graphics AI"]').forEach(button => {
+    button.addEventListener('click',event=>{ event.preventDefault(); event.stopPropagation(); open(button.dataset.startApp); });
+  });
+  appLauncher.addEventListener('click',()=>{ winRestore(); });
+  function winRestore() { const hidden=win.hidden; win.hidden=false; win.classList.remove('minimized'); if (hidden) center(); focus(); launcher.classList.add('active'); }
+  $$('[data-app-action]').forEach(button=>button.addEventListener('click',()=>{
+    const action=button.dataset.appAction;
+    if(action==='close') close();
+    if(action==='minimize') minimize();
+    if(action==='maximize') maximize(button);
+  }));
+  appWindowPointerSetup();
+  function appWindowPointerSetup() {
+    win.addEventListener('pointerdown',focus);
+    const titlebar=$('[data-window-drag="app"]',win); if(!titlebar)return;
+    titlebar.addEventListener('dblclick',event=>{if(event.target.closest('button'))return;maximize($('[data-app-action="maximize"]',win));});
+    titlebar.addEventListener('pointerdown',event=>{
+      if(event.button!==0 || event.target.closest('button,a,input'))return; if(win.classList.contains('maximized'))return;
+      const rect=win.getBoundingClientRect(),dx=event.clientX-rect.left,dy=event.clientY-rect.top;
+      win.style.left=rect.left+'px'; win.style.top=rect.top+'px'; win.style.right='auto'; win.style.bottom='auto'; win.style.width=rect.width+'px'; win.style.height=rect.height+'px'; win.style.transform='none';
+      const move=e=>{win.style.left=Math.max(0,Math.min(innerWidth-win.offsetWidth,e.clientX-dx))+'px';win.style.top=Math.max(0,Math.min(innerHeight-48,e.clientY-dy))+'px';};
+      const stop=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',stop);removeEventListener('pointercancel',stop);};
+      addEventListener('pointermove',move);addEventListener('pointerup',stop);addEventListener('pointercancel',stop);
+    });
+  }
+  document.addEventListener('keydown',event=>{if(event.altKey&&event.key==='F4'&&!win.hidden&&!win.classList.contains('minimized')){event.preventDefault();close();}});
+  window.addEventListener('resize',()=>{if(win.hidden||win.classList.contains('minimized')||win.classList.contains('maximized'))return;const r=win.getBoundingClientRect();if(r.right>innerWidth||r.bottom>innerHeight-45)center();});
+})();
