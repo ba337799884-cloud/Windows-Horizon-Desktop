@@ -25,6 +25,10 @@
   let currentExplorerView = 'this-pc';
   let selectedExplorerFile = null;
   let activeAppId = null;
+  const BROWSER_START_URL = 'https://www.google.com/goto?url=CAESXgHEIkXX8qYKMvTLYk8IMSBhZjGhSP689Ej_4agIvzN4Mzw-mi846PVyQoSdaWKCNnqMuiLEaROxmFLTBAk_4ApGyijrvBW6Od8ylsxulc8D-kpI5ZTZqo2SLidLf5A&gsessionid=B4gNmZfFHrtZ-wbZ-0egDnOTXg15EeKmlpcjrw9__SHFvjWhHK2GhA';
+  let browserHistory = [];
+  let browserHistoryIndex = -1;
+  let browserCurrentUrl = BROWSER_START_URL;
   let fpsMeterRunning = false;
   let fpsMeterRaf = 0;
   let fpsMeterFrames = 0;
@@ -200,8 +204,10 @@
       $('#appLauncher').classList.remove('active');
       const gameFrame = $('#gamesFrame');
       const webFrame = $('#webFrame');
+      const browserFrame = $('#browserFrame');
       if (gameFrame) gameFrame.src = 'about:blank';
       if (webFrame) webFrame.src = 'about:blank';
+      if (browserFrame) browserFrame.src = 'about:blank';
     }
     if (element === filePreviewWindow) {
       const objectUrl = element.dataset.objectUrl;
@@ -372,7 +378,7 @@
     $('#appWindowTitle').textContent = title;
     $('#appWindowIcon').textContent = icon;
     $('#appWindowIcon').className = 'system-window-icon ' +
-      (id === 'games' || id === 'game2048' ? 'game-app-logo' : id === 'graphics-ai' ? 'graphics-app-logo' : 'fps-app-logo');
+      (id === 'games' || id === 'game2048' ? 'game-app-logo' : id === 'graphics-ai' ? 'graphics-app-logo' : id === 'browser' ? 'browser-app-logo' : 'fps-app-logo');
     appWindowBody.innerHTML = contentHtml;
     $('#appLauncher').hidden = false;
     $('#appLauncher').classList.add('active');
@@ -488,6 +494,117 @@
     openApplicationWindow('fps-booster', 'FPS Booster', 'FPS', content);
   }
 
+
+  function resolveBrowserAddress(value) {
+    const input = String(value || '').trim();
+    if (!input) return 'https://www.google.com/';
+
+    if (/^[a-z][a-z0-9+.-]*:/i.test(input)) {
+      try {
+        const parsed = new URL(input);
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+        return parsed.href;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    const looksLikeAddress = /^(localhost|(?:[a-z0-9-]+\.)+[a-z]{2,}|(?:\d{1,3}\.){3}\d{1,3})(:\d+)?(?:[/?#].*)?$/i.test(input);
+    if (looksLikeAddress) {
+      try {
+        return new URL('https://' + input).href;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    return 'https://www.google.com/search?q=' + encodeURIComponent(input);
+  }
+
+  function setBrowserStatus(message) {
+    const status = $('#browserStatus');
+    if (status) status.textContent = message;
+  }
+
+  function updateBrowserNavigationButtons() {
+    const back = $('#browserBack');
+    const forward = $('#browserForward');
+    if (back) back.disabled = browserHistoryIndex <= 0;
+    if (forward) forward.disabled = browserHistoryIndex < 0 || browserHistoryIndex >= browserHistory.length - 1;
+  }
+
+  function loadBrowserAddress(value, options = {}) {
+    const address = resolveBrowserAddress(value);
+    if (!address) {
+      setBrowserStatus('Use a web address beginning with http:// or https://, or type a Google search.');
+      return;
+    }
+
+    if (Number.isInteger(options.historyIndex)) {
+      browserHistoryIndex = options.historyIndex;
+    } else {
+      browserHistory = browserHistory.slice(0, browserHistoryIndex + 1);
+      browserHistory.push(address);
+      browserHistoryIndex = browserHistory.length - 1;
+    }
+
+    browserCurrentUrl = address;
+    const input = $('#browserAddress');
+    const frame = $('#browserFrame');
+    if (input) input.value = address;
+    if (frame) frame.src = address;
+    setBrowserStatus('Loading page. Some websites block embedded viewing; use “Open in full browser” if the page is blank.');
+    updateBrowserNavigationButtons();
+  }
+
+  function moveBrowserHistory(direction) {
+    const nextIndex = browserHistoryIndex + direction;
+    if (nextIndex < 0 || nextIndex >= browserHistory.length) return;
+    loadBrowserAddress(browserHistory[nextIndex], {historyIndex: nextIndex});
+  }
+
+  function openBrowserApp(startUrl = BROWSER_START_URL) {
+    stopBrowserFpsMeter();
+    const safeStartUrl = resolveBrowserAddress(startUrl) || 'https://www.google.com/';
+    const content = [
+      '<div class="web-app browser-app">',
+      '  <form class="web-toolbar browser-toolbar" id="browserForm" autocomplete="off">',
+      '    <button type="button" class="browser-nav-button" id="browserBack" data-browser-action="back" aria-label="Back" title="Back" disabled>←</button>',
+      '    <button type="button" class="browser-nav-button" id="browserForward" data-browser-action="forward" aria-label="Forward" title="Forward" disabled>→</button>',
+      '    <button type="button" class="browser-nav-button" data-browser-action="reload" aria-label="Reload" title="Reload">↻</button>',
+      '    <button type="button" class="browser-nav-button" data-browser-action="home" aria-label="Home" title="Home">⌂</button>',
+      '    <input id="browserAddress" type="text" inputmode="url" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Search or enter a web address" placeholder="Search Google or enter a web address" value="' + escapeHtml(safeStartUrl) + '">',
+      '    <button type="submit" class="browser-go">Go</button>',
+      '    <button type="button" class="browser-external" data-browser-action="external" title="Open this page in your normal browser">Open in full browser ↗</button>',
+      '  </form>',
+      '  <p class="web-app-note" id="browserStatus" role="status">Opening the Google link you provided. Some websites do not allow embedded viewing.</p>',
+      '  <iframe id="browserFrame" title="Horizon Browser page" src="about:blank" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; autoplay"></iframe>',
+      '</div>'
+    ].join('');
+
+    openApplicationWindow('browser', 'Horizon Browser', 'H', content);
+    browserHistory = [];
+    browserHistoryIndex = -1;
+    browserCurrentUrl = safeStartUrl;
+    loadBrowserAddress(safeStartUrl);
+    const frame = $('#browserFrame');
+    if (frame) {
+      frame.addEventListener('load', () => {
+        if (activeAppId !== 'browser') return;
+        setBrowserStatus('The page frame finished a navigation request. If the page stays blank, choose “Open in full browser”.');
+      });
+    }
+    const address = $('#browserAddress');
+    if (address) address.focus();
+  }
+
+  function openBrowserInNewTab() {
+    if (!browserCurrentUrl) return;
+    const opened = window.open(browserCurrentUrl, '_blank');
+    if (opened) opened.opener = null;
+    setBrowserStatus('Opening the current page in a separate browser tab. Pop-up permissions may apply.');
+  }
+
   function startBrowserFpsMeter() {
     stopBrowserFpsMeter();
     fpsMeterRunning = true;
@@ -525,6 +642,20 @@
     const restart = event.target.closest('[data-game-restart]');
     const fpsAction = event.target.closest('[data-fps-action]');
     const graphics = event.target.closest('[data-open-graphics]');
+    const browserAction = event.target.closest('[data-browser-action]');
+
+    if (browserAction) {
+      const action = browserAction.dataset.browserAction;
+      if (action === 'back') moveBrowserHistory(-1);
+      if (action === 'forward') moveBrowserHistory(1);
+      if (action === 'reload') {
+        const frame = $('#browserFrame');
+        if (frame) frame.src = browserCurrentUrl;
+        setBrowserStatus('Reloading current page…');
+      }
+      if (action === 'home') loadBrowserAddress('https://www.google.com/');
+      if (action === 'external') openBrowserInNewTab();
+    }
 
     if (game && game.dataset.launchGame === '2048') launch2048Game();
     if (back) {
@@ -539,6 +670,13 @@
     if (graphics) openGraphicsAIApp();
     if (fpsAction && fpsAction.dataset.fpsAction === 'start') startBrowserFpsMeter();
     if (fpsAction && fpsAction.dataset.fpsAction === 'stop') stopBrowserFpsMeter();
+  });
+
+  appWindowBody.addEventListener('submit', event => {
+    if (event.target && event.target.id === 'browserForm') {
+      event.preventDefault();
+      loadBrowserAddress($('#browserAddress').value);
+    }
   });
 
   appWindowBody.addEventListener('change', event => {
@@ -578,7 +716,7 @@
   $('#desktopIcons').addEventListener('click', event => {
     const icon = event.target.closest('[data-desktop-item]');
     if (!icon) return;
-    $$$('.desktop-icon').forEach(item => item.classList.toggle('selected', item === icon));
+    $$('.desktop-icon').forEach(item => item.classList.toggle('selected', item === icon));
   });
   $('#desktopIcons').addEventListener('dblclick', event => {
     const icon = event.target.closest('[data-desktop-item]');
@@ -587,6 +725,8 @@
       navigate('overview');
     } else if (icon.dataset.desktopItem === 'recycle-bin' || icon.dataset.desktopItem === 'this-pc') {
       openSystemWindow(icon.dataset.desktopItem);
+    } else if (icon.dataset.desktopItem === 'browser') {
+      openBrowserApp();
     } else if (icon.dataset.desktopItem === 'games') {
       openGamesApp();
     } else if (icon.dataset.desktopItem === 'graphics-ai') {
@@ -603,6 +743,7 @@
     if (!icon) return;
     if (icon.dataset.desktopItem === 'settings') navigate('overview');
     else if (icon.dataset.desktopItem === 'recycle-bin' || icon.dataset.desktopItem === 'this-pc') openSystemWindow(icon.dataset.desktopItem);
+    else if (icon.dataset.desktopItem === 'browser') openBrowserApp();
     else if (icon.dataset.desktopItem === 'games') openGamesApp();
     else if (icon.dataset.desktopItem === 'graphics-ai') openGraphicsAIApp();
     else if (icon.dataset.desktopItem === 'fps-booster') openFPSBoosterApp();
@@ -613,7 +754,7 @@
     const item = event.target.closest('[data-file-index]');
     if (item) {
       selectedExplorerFile = explorerFiles[Number(item.dataset.fileIndex)] || null;
-      $$$('.explorer-file-item').forEach(row => row.classList.toggle('selected', row === item));
+      $$('.explorer-file-item').forEach(row => row.classList.toggle('selected', row === item));
     }
   });
   systemWindowContent.addEventListener('dblclick', event => {
@@ -658,7 +799,7 @@
     });
   });
 
-  $$$('[data-viewer-action]').forEach(button => {
+  $$('[data-viewer-action]').forEach(button => {
     button.addEventListener('click', () => {
       const action = button.dataset.viewerAction;
       if (action === 'close') closeWindow(filePreviewWindow);
@@ -694,8 +835,8 @@
   function navigate(section) {
     const target = $('[data-page="' + section + '"]');
     if (!target) return;
-    $$$('.settings-page').forEach(page => page.classList.toggle('active', page === target));
-    $$$('.nav-item').forEach(item => {
+    $$('.settings-page').forEach(page => page.classList.toggle('active', page === target));
+    $$('.nav-item').forEach(item => {
       const active = item.dataset.section === section;
       item.classList.toggle('active', active);
       if (active) item.setAttribute('aria-current', 'page');
@@ -711,9 +852,9 @@
     if (button) navigate(button.dataset.section);
   });
 
-  $$$('[data-open-section]').forEach(button => button.addEventListener('click', () => navigate(button.dataset.openSection)));
+  $$('[data-open-section]').forEach(button => button.addEventListener('click', () => navigate(button.dataset.openSection)));
 
-  $$$('[data-window-action]').forEach(button => {
+  $$('[data-window-action]').forEach(button => {
     button.addEventListener('click', () => {
       const action = button.dataset.windowAction;
       if (action === 'minimize') setWindowVisible(false);
@@ -747,6 +888,8 @@
     } else if (app && app.dataset.startApp === 'Settings') {
       setWindowVisible(true);
       navigate('overview');
+    } else if (app && app.dataset.startApp === 'Browser') {
+      openBrowserApp();
     } else if (app && app.dataset.startApp === 'Games') {
       openGamesApp();
     } else if (app && app.dataset.startApp === 'Graphics AI') {
@@ -758,8 +901,9 @@
     if (action) showToast(action.dataset.startAction === 'power' ? 'Power options are visual only in this preview.' : 'This Start-menu section is a visual preview.');
   });
 
-  $$$('[data-taskbar-action]').forEach(button => button.addEventListener('click', () => {
-    showToast(button.dataset.taskbarAction + ' is shown for desktop styling only.');
+  $('[data-taskbar-action]').forEach(button => button.addEventListener('click', () => {
+    if (button.dataset.taskbarAction === 'Browser') openBrowserApp();
+    else showToast(button.dataset.taskbarAction + ' is shown for desktop styling only.');
   }));
 
   $('#quickSettingsButton').addEventListener('click', () => {
@@ -771,6 +915,11 @@
   $('#closeQuickPanel').addEventListener('click', closeFlyouts);
 
   document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'l' && activeAppId === 'browser') {
+      event.preventDefault();
+      const address = $('#browserAddress');
+      if (address) { address.focus(); address.select(); }
+    }
     if (event.key === 'Escape') closeFlyouts();
     if (event.altKey && event.key === 'F4') {
       event.preventDefault();
@@ -797,35 +946,35 @@
 
   function setTheme(theme) {
     document.body.dataset.theme = theme;
-    $$$('[data-theme-choice]').forEach(button => button.classList.toggle('selected', button.dataset.themeChoice === theme));
+    $$('[data-theme-choice]').forEach(button => button.classList.toggle('selected', button.dataset.themeChoice === theme));
     const themeName = theme === 'dark' ? 'Dark' : 'Light';
     $('#quickTheme').querySelector('span').textContent = themeName;
     $('#quickTheme').querySelector('svg use').setAttribute('href', theme === 'dark' ? '#i-moon' : '#i-sun');
   }
 
-  $$$('[data-theme-choice]').forEach(button => button.addEventListener('click', () => setTheme(button.dataset.themeChoice)));
+  $$('[data-theme-choice]').forEach(button => button.addEventListener('click', () => setTheme(button.dataset.themeChoice)));
   $('#quickTheme').addEventListener('click', () => setTheme(document.body.dataset.theme === 'dark' ? 'light' : 'dark'));
 
-  $$$('[data-accent]').forEach(button => {
+  $$('[data-accent]').forEach(button => {
     button.addEventListener('click', () => {
       const color = button.dataset.accent;
       document.documentElement.style.setProperty('--accent', color);
       const rgb = color.match(/[a-f0-9]{2}/gi).map(value => parseInt(value, 16));
       document.documentElement.style.setProperty('--accent-rgb', rgb.join(','));
-      $$$('[data-accent]').forEach(item => item.classList.toggle('active', item === button));
+      $$('[data-accent]').forEach(item => item.classList.toggle('active', item === button));
     });
   });
 
-  $$$('[data-wallpaper-choice]').forEach(button => {
+  $$('[data-wallpaper-choice]').forEach(button => {
     button.addEventListener('click', () => {
       const wallpaper = button.dataset.wallpaperChoice;
       document.body.dataset.wallpaper = wallpaper;
       desktop.dataset.wallpaper = wallpaper;
-      $$$('[data-wallpaper-choice]').forEach(item => item.classList.toggle('active', item === button));
+      $$('[data-wallpaper-choice]').forEach(item => item.classList.toggle('active', item === button));
     });
   });
 
-  $$$('[data-quick-toggle]').forEach(button => {
+  $$('[data-quick-toggle]').forEach(button => {
     button.addEventListener('click', () => {
       const active = button.getAttribute('aria-pressed') !== 'true';
       button.setAttribute('aria-pressed', String(active));
@@ -859,7 +1008,8 @@
   $('#startSearch').addEventListener('keydown', event => {
     if (event.key === 'Enter') {
       const query = event.currentTarget.value.trim().toLowerCase();
-      if (query.includes('2048') || query.includes('game')) openGamesApp();
+      if (query.includes('browser') || query.includes('edge') || query.includes('google') || query.includes('web')) openBrowserApp();
+      else if (query.includes('2048') || query.includes('game')) openGamesApp();
       else if (query.includes('dlss') || query.includes('graphics')) openGraphicsAIApp();
       else if (query.includes('fps') || query.includes('boost')) openFPSBoosterApp();
       else if (!query || query.includes('setting') || query.includes('personal')) navigate('personalize');
