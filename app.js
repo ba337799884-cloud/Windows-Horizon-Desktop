@@ -378,7 +378,7 @@
     $('#appWindowTitle').textContent = title;
     $('#appWindowIcon').textContent = icon;
     $('#appWindowIcon').className = 'system-window-icon ' +
-      (id === 'games' || id === 'game2048' ? 'game-app-logo' : id === 'graphics-ai' ? 'graphics-app-logo' : id === 'browser' ? 'browser-app-logo' : 'fps-app-logo');
+      (id === 'games' || id === 'game2048' ? 'game-app-logo' : id === 'efootball' ? 'efootball-app-logo' : id === 'graphics-ai' ? 'graphics-app-logo' : id === 'browser' ? 'browser-app-logo' : 'fps-app-logo');
     appWindowBody.innerHTML = contentHtml;
     $('#appLauncher').hidden = false;
     $('#appLauncher').classList.add('active');
@@ -401,6 +401,43 @@
       '</div>'
     ].join('');
     openApplicationWindow('games', 'Games', '🎮', content);
+  }
+
+  function openEFootballApp() {
+    const content = [
+      '<div class="app-content efootball-app">',
+      '  <section class="efootball-hero">',
+      '    <div class="efootball-hero-copy">',
+      '      <span class="efootball-eyebrow">OFFICIAL PC GAME LAUNCHER</span>',
+      '      <h2>eFootball</h2>',
+      '      <p>Open the real Konami football game through Steam. This is a launcher for the Windows game, not a browser-made copy.</p>',
+      '      <div class="efootball-actions">',
+      '        <a class="efootball-button primary" href="steam://run/1665460">Launch installed game in Steam ↗</a>',
+      '        <a class="efootball-button secondary" href="https://store.steampowered.com/app/1665460/eFootball/" target="_blank" rel="noopener noreferrer">Get it on Steam</a>',
+      '      </div>',
+      '    </div>',
+      '    <div class="efootball-ball-art" aria-hidden="true"><span></span><i></i></div>',
+      '  </section>',
+      '  <section class="efootball-info-grid">',
+      '    <article class="efootball-info-card"><span class="efootball-card-label">PRICE</span><strong>Free to play</strong><p>Optional in-game purchases may be available.</p></article>',
+      '    <article class="efootball-info-card"><span class="efootball-card-label">PLATFORM</span><strong>Windows PC · Steam</strong><p>Requires the Steam desktop app and an internet connection.</p></article>',
+      '    <article class="efootball-info-card"><span class="efootball-card-label">INSTALL SPACE</span><strong>100 GB available</strong><p>Check free storage before installing.</p></article>',
+      '  </section>',
+      '  <section class="efootball-requirements">',
+      '    <div><span class="efootball-eyebrow">PUBLISHED PC REQUIREMENTS</span><h3>Before you install</h3></div>',
+      '    <div class="efootball-requirement-list">',
+      '      <div><span>Operating system</span><strong>Windows 11 · 64-bit</strong></div>',
+      '      <div><span>Memory</span><strong>8 GB RAM minimum</strong></div>',
+      '      <div><span>Graphics</span><strong>GTX 960 4 GB / Radeon R9 380X 4 GB minimum</strong></div>',
+      '      <div><span>DirectX</span><strong>Version 12</strong></div>',
+      '      <div><span>Network</span><strong>Broadband internet</strong></div>',
+      '    </div>',
+      '  </section>',
+      '  <p class="efootball-note">Steam must be installed. The Launch button asks your device to open Steam; it works only when Steam is available and the game is installed. Otherwise, use Get it on Steam. Horizon cannot download, stream, or run the full game inside this webpage.</p>',
+      '  <p class="efootball-official-link"><a href="https://www.konami.com/efootball/en/" target="_blank" rel="noopener noreferrer">Official Konami eFootball website ↗</a></p>',
+      '</div>'
+    ].join('');
+    openApplicationWindow('efootball', 'eFootball', 'eF', content);
   }
 
   function launch2048Game() {
@@ -729,6 +766,8 @@
       openBrowserApp();
     } else if (icon.dataset.desktopItem === 'games') {
       openGamesApp();
+    } else if (icon.dataset.desktopItem === 'efootball') {
+      openEFootballApp();
     } else if (icon.dataset.desktopItem === 'graphics-ai') {
       openGraphicsAIApp();
     } else if (icon.dataset.desktopItem === 'fps-booster') {
@@ -745,6 +784,7 @@
     else if (icon.dataset.desktopItem === 'recycle-bin' || icon.dataset.desktopItem === 'this-pc') openSystemWindow(icon.dataset.desktopItem);
     else if (icon.dataset.desktopItem === 'browser') openBrowserApp();
     else if (icon.dataset.desktopItem === 'games') openGamesApp();
+    else if (icon.dataset.desktopItem === 'efootball') openEFootballApp();
     else if (icon.dataset.desktopItem === 'graphics-ai') openGraphicsAIApp();
     else if (icon.dataset.desktopItem === 'fps-booster') openFPSBoosterApp();
     else showToast(icon.dataset.desktopItem + ' is shown as a desktop icon in this preview.');
@@ -892,6 +932,8 @@
       openBrowserApp();
     } else if (app && app.dataset.startApp === 'Games') {
       openGamesApp();
+    } else if (app && app.dataset.startApp === 'eFootball') {
+      openEFootballApp();
     } else if (app && app.dataset.startApp === 'Graphics AI') {
       openGraphicsAIApp();
     } else if (app && app.dataset.startApp === 'FPS Booster') {
@@ -1008,7 +1050,8 @@
   $('#startSearch').addEventListener('keydown', event => {
     if (event.key === 'Enter') {
       const query = event.currentTarget.value.trim().toLowerCase();
-      if (query.includes('browser') || query.includes('edge') || query.includes('google') || query.includes('web')) openBrowserApp();
+      if (query.includes('efootball')) openEFootballApp();
+      else if (query.includes('browser') || query.includes('edge') || query.includes('google') || query.includes('web')) openBrowserApp();
       else if (query.includes('2048') || query.includes('game')) openGamesApp();
       else if (query.includes('dlss') || query.includes('graphics')) openGraphicsAIApp();
       else if (query.includes('fps') || query.includes('boost')) openFPSBoosterApp();
