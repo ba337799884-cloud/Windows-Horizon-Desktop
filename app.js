@@ -844,7 +844,7 @@
 
   function keepDesktopIconsInView() {
     const area = $('#desktopIcons');
-    if (!area) return;
+    if (!area || desktop.hidden) return;
     $('.desktop-icon', area).forEach(icon => {
       const position = clampDesktopIconPosition(
         icon,
