@@ -51,7 +51,7 @@
     });
   }
   function notify(message) { if (!toast) return; toast.textContent=message; toast.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.classList.remove('show'),2400); }
-  $$('[data-start-app="Games"],[data-start-app="Graphics AI"]').forEach(button => {
+  $('[data-start-app="Games"],[data-start-app="Graphics AI"],[data-start-app="FPS Booster"]').forEach(button => {
     button.addEventListener('click',event=>{ event.preventDefault(); event.stopPropagation(); open(button.dataset.startApp); });
   });
   const appSearch = $('#startSearch');
@@ -67,8 +67,8 @@
     const wasClosed = win.hidden;
     activeApp = match;
     $('#appWindowTitle').textContent = match;
-    $('#appWindowIcon').textContent = match === 'Games' ? 'G' : '✦';
-    body.innerHTML = match === 'Games' ? gamesMarkup() : graphicsMarkup();
+    $('#appWindowIcon').textContent = match === 'Games' ? 'G' : match === 'FPS Booster' ? '↗' : '✦';
+    body.innerHTML = match === 'Games' ? gamesMarkup() : match === 'Graphics AI' ? graphicsMarkup() : fpsBoosterMarkup();
     win.hidden = false;
     win.classList.remove('minimized');
     if (wasClosed) center();
@@ -77,7 +77,8 @@
     closeStart();
     focus();
     if (match === 'Games') attachGames();
-    else attachGraphics();
+    else if (match === 'Graphics AI') attachGraphics();
+    else attachFpsBooster();
     event.currentTarget.value = '';
   }, true);
 
