@@ -262,6 +262,18 @@
       </header>
       <div class="file-preview-body" id="filePreviewBody"></div>
     </section>
+
+    <section class="app-window" id="appWindow" hidden aria-label="Application window">
+      <header class="app-window-titlebar" data-window-drag="app">
+        <div class="system-window-title"><span class="system-window-icon" id="appWindowIcon">H</span><span id="appWindowTitle">Application</span></div>
+        <div class="system-window-controls">
+          <button type="button" data-app-action="minimize" aria-label="Minimize"><span class="minimize-glyph"></span></button>
+          <button type="button" data-app-action="maximize" aria-label="Maximize"><span class="maximize-glyph"></span></button>
+          <button type="button" data-app-action="close" aria-label="Close">×</button>
+        </div>
+      </header>
+      <div class="app-window-body" id="appWindowBody"></div>
+    </section>
     <input id="localFileInput" type="file" multiple hidden>
     <input id="localFolderInput" type="file" multiple webkitdirectory directory hidden>
 
@@ -325,6 +337,7 @@
         <button class="taskbar-utility edge-task-icon" data-taskbar-action="Microsoft Edge" aria-label="Microsoft Edge"><span class="edge-logo"></span></button>
         <button class="taskbar-utility store-task-icon" data-taskbar-action="Microsoft Store" aria-label="Microsoft Store"><span class="store-logo">▣</span></button>
         <button class="taskbar-utility viewer-task-icon" id="viewerLauncher" aria-label="Restore file preview" hidden><span>▤</span></button>
+        <button class="taskbar-utility app-task-icon" id="appLauncher" aria-label="Restore application" hidden><span>▣</span></button>
         <button class="taskbar-app" id="settingsLauncher" aria-label="Open Settings"><span class="taskbar-app-icon"><svg><use href="#i-settings"/></svg></span></button>
       </div>
       <div class="taskbar-tray">
