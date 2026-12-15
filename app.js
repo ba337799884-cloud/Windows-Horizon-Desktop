@@ -11,6 +11,8 @@
   const systemWindowContent = $('#systemWindowContent');
   const filePreviewWindow = $('#filePreviewWindow');
   const filePreviewBody = $('#filePreviewBody');
+  const appWindow = $('#appWindow');
+  const appWindowBody = $('#appWindowBody');
   const localFileInput = $('#localFileInput');
   const localFolderInput = $('#localFolderInput');
   const startMenu = $('#startMenu');
@@ -22,6 +24,11 @@
   let explorerFiles = [];
   let currentExplorerView = 'this-pc';
   let selectedExplorerFile = null;
+  let activeAppId = null;
+  let fpsMeterRunning = false;
+  let fpsMeterRaf = 0;
+  let fpsMeterFrames = 0;
+  let fpsMeterLastTime = 0;
   const activeObjectUrls = new Set();
 
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -152,28 +159,43 @@
     focusWindow(element);
   }
 
+  function centerWindow(element) {
+    if (!element) return;
+    element.hidden = false;
+    element.classList.remove('minimized', 'maximized');
+    element.style.left = '50%';
+    element.style.top = '50%';
+    element.style.right = 'auto';
+    element.style.bottom = 'auto';
+    element.style.transform = 'translate(-50%, -50%)';
+    element.style.width = '';
+    element.style.height = '';
+  }
+
   function restoreWindow(element) {
     if (!element) return;
     const wasClosed = element.hidden;
     element.hidden = false;
     element.classList.remove('minimized');
-    if (wasClosed) {
-      element.style.left = '50%';
-      element.style.top = '50%';
-      element.style.right = 'auto';
-      element.style.bottom = 'auto';
-      element.style.transform = 'translate(-50%, -50%)';
-      element.style.width = '';
-      element.style.height = '';
-    }
+    if (wasClosed) centerWindow(element);
     focusWindow(element);
+  }
+
+  function stopBrowserFpsMeter() {
+    fpsMeterRunning = false;
+    if (fpsMeterRaf) cancelAnimationFrame(fpsMeterRaf);
+    fpsMeterRaf = 0;
+    const state = $('#fpsMeterState');
+    if (state) state.textContent = 'Monitor stopped';
   }
 
   function closeWindow(element) {
     if (!element) return;
     element.hidden = true;
     element.classList.remove('minimized', 'maximized');
-    if (element === $('#appWindow')) {
+    if (element === appWindow) {
+      stopBrowserFpsMeter();
+      activeAppId = null;
       $('#appLauncher').hidden = true;
       $('#appLauncher').classList.remove('active');
       const gameFrame = $('#gamesFrame');
@@ -304,7 +326,7 @@
       element.style.top = rect.top + 'px';
       element.style.right = 'auto';
       element.style.bottom = 'auto';
-      if (element === systemWindow) element.style.transform = 'none';
+      element.style.transform = 'none';
       const move = moveEvent => {
         const width = element.offsetWidth;
         const height = element.offsetHeight;
@@ -331,7 +353,7 @@
   makeResizableWindow(systemWindow, $('[data-window-drag="explorer"]'));
   makeResizableWindow(filePreviewWindow, $('[data-window-drag="viewer"]'));
   makeResizableWindow($('#appWindow'), $('[data-window-drag="app"]'));
-  $('[data-window-drag]:not([data-window-drag="app"])').forEach(handle => {
+  $('[data-window-drag]').forEach(handle => {
     handle.addEventListener('dblclick', event => {
       if (event.target.closest('button,input,label')) return;
       const kind = handle.dataset.windowDrag;
@@ -341,7 +363,189 @@
     });
   });
 
-  function openSystemWindow(view) {
+
+  function openApplicationWindow(id, title, icon, contentHtml) {
+    stopBrowserFpsMeter();
+    activeAppId = id;
+    closeFlyouts();
+    centerWindow(appWindow);
+    $('#appWindowTitle').textContent = title;
+    $('#appWindowIcon').textContent = icon;
+    $('#appWindowIcon').className = 'system-window-icon ' +
+      (id === 'games' || id === 'game2048' ? 'game-app-logo' : id === 'graphics-ai' ? 'graphics-app-logo' : 'fps-app-logo');
+    appWindowBody.innerHTML = contentHtml;
+    $('#appLauncher').hidden = false;
+    $('#appLauncher').classList.add('active');
+    $('#startButton').setAttribute('aria-expanded', 'false');
+    focusWindow(appWindow);
+  }
+
+  function openGamesApp() {
+    const content = [
+      '<div class="app-content games-app">',
+      '  <div class="games-heading"><div><span class="games-eyebrow">HORIZON GAME LIBRARY</span><h2>Games</h2><p>One verified puzzle game is available from the selected source.</p></div></div>',
+      '  <div class="games-card-grid"><article class="games-card">',
+      '    <div class="games-card-art"><div class="game-2048-art"><span>2</span><span>4</span><span>8</span><span>16</span></div></div>',
+      '    <div class="games-card-copy"><span class="games-card-kicker">PUZZLE · SINGLE PLAYER</span><h3>2048</h3>',
+      '      <p>Slide numbered tiles. Matching values merge. Keep combining them to reach 2048.</p>',
+      '      <div class="games-card-actions"><button type="button" data-launch-game="2048">Play</button><a href="https://github.com/beforeblazergithub/BlazerGames/tree/main/games/2048" target="_blank" rel="noopener noreferrer">Source</a></div>',
+      '      <small>Included with its MIT license and attribution.</small>',
+      '    </div></article></div>',
+      '  <p class="games-source-note">This library only enables the 2048 puzzle entry. Other repository entries are not loaded into Horizon.</p>',
+      '</div>'
+    ].join('');
+    openApplicationWindow('games', 'Games', '🎮', content);
+  }
+
+  function launch2048Game() {
+    const content = [
+      '<div class="games-player">',
+      '  <div class="games-player-toolbar"><button type="button" data-games-back>← Games</button><strong>2048</strong><button type="button" data-game-restart>Restart</button></div>',
+      '  <iframe id="gamesFrame" title="2048 puzzle game" src="./games/2048/index.html" allow="fullscreen"></iframe>',
+      '</div>'
+    ].join('');
+    openApplicationWindow('game2048', '2048', '2', content);
+  }
+
+  function updateGraphicsRecommendation() {
+    const resolution = $('#graphicsResolution');
+    const workload = $('#graphicsWorkload');
+    const output = $('#graphicsRecommendation');
+    if (!resolution || !workload || !output) return;
+
+    let title = '';
+    let details = '';
+    if (workload.value === 'cpu') {
+      title = 'This may be CPU-limited';
+      details = 'DLSS mostly helps when the graphics card is the limit. Try reducing view distance, simulation detail and background activity first. Check CPU and GPU usage in the game before changing graphics settings.';
+    } else if (resolution.value === '1080') {
+      title = 'Start with native resolution or DLSS Quality';
+      details = 'At 1080p, lowering the internal resolution can make the picture look soft. Try native rendering first, then DLSS Quality in games that support it.';
+    } else if (resolution.value === '1440') {
+      title = 'Recommended starting point: DLSS Quality';
+      details = 'At 1440p, DLSS Quality is a good first test. If the game is still GPU-limited and the frame rate is low, compare Balanced mode.';
+    } else {
+      title = 'Recommended starting point: DLSS Balanced';
+      details = 'At 4K, DLSS Balanced can reduce the rendering workload. If performance is still low and the image remains acceptable, compare Performance mode.';
+    }
+
+    if (workload.value === 'raytracing') {
+      details += ' With ray tracing enabled, also test lowering the ray-tracing preset. Use Frame Generation only when the game supports it and the base frame rate already feels smooth.';
+    }
+    output.innerHTML = '<strong>' + title + '</strong><div>' + details +
+      '</div><ul><li>Enable NVIDIA Reflex when the game offers it.</li><li>Compare the same scene and settings before and after.</li><li>DLSS will not fix a CPU bottleneck or network lag.</li></ul>';
+  }
+
+  function openGraphicsAIApp() {
+    const content = [
+      '<div class="app-content graphics-app">',
+      '  <div class="graphics-heading"><span class="graphics-eyebrow">GRAPHICS AI HELPER</span><h2>DLSS Setup Assistant</h2><p>Pick your resolution and what is slowing the game down. Horizon will suggest settings to test.</p></div>',
+      '  <div class="graphics-status-grid">',
+      '    <div class="graphics-status-card"><span>Saved hardware profile</span><strong>NVIDIA RTX 5070 Laptop GPU</strong><small>Based on the specs you shared earlier. This webpage cannot detect live GPU usage.</small></div>',
+      '    <div class="graphics-status-card"><span>What this app can do</span><strong>Recommend settings</strong><small>It cannot inject DLSS or change a running game from inside the browser.</small></div>',
+      '  </div>',
+      '  <section class="graphics-advisor"><div class="graphics-advisor-title"><span class="graphics-ai-icon">✦</span><div><h3>Graphics recommendation</h3><p>Game-specific advice for supported titles</p></div></div>',
+      '    <label class="graphics-field">Screen resolution<select id="graphicsResolution"><option value="1080">1080p</option><option value="1440" selected>1440p</option><option value="2160">4K</option></select></label>',
+      '    <label class="graphics-field">Main problem<select id="graphicsWorkload"><option value="gpu">Low FPS / GPU usage is high</option><option value="raytracing">Ray tracing makes it lag</option><option value="cpu">CPU usage is high / stutters</option></select></label>',
+      '    <div class="graphics-recommendation" id="graphicsRecommendation" aria-live="polite"><strong>Recommended starting point: DLSS Quality</strong><div>At 1440p, test DLSS Quality first. If the game is still GPU-limited and the frame rate is low, compare Balanced mode.</div></div>',
+      '  </section>',
+      '  <section class="graphics-guide"><h3>How to enable real DLSS</h3>',
+      '    <div class="graphics-guide-row"><strong>1. Check support</strong><span>DLSS options appear only in compatible games. Check the official NVIDIA list.</span><a href="https://www.nvidia.com/en-us/geforce/news/nvidia-rtx-games-engines-apps.html" target="_blank" rel="noopener noreferrer">Supported games</a></div>',
+      '    <div class="graphics-guide-row"><strong>2. Open game settings</strong><span>In the game Graphics menu, enable DLSS Super Resolution and start with Quality. Test Balanced or Performance only if needed.</span><a href="https://nvidia.custhelp.com/app/answers/detail/a_id/5620/" target="_blank" rel="noopener noreferrer">NVIDIA guide</a></div>',
+      '    <div class="graphics-guide-row"><strong>3. Frame Generation</strong><span>Enable it only if the game supports it. Generated frames can raise displayed FPS, but input response is not identical to native frames.</span><a href="https://nvidia.custhelp.com/app/answers/detail/a_id/5825/" target="_blank" rel="noopener noreferrer">NVIDIA support</a></div>',
+      '  </section>',
+      '  <p class="graphics-safety-note">This is a settings helper, not an AI upscaler. Real DLSS runs through the NVIDIA GPU driver and a supported game. Horizon does not change drivers, system settings or game files.</p>',
+      '</div>'
+    ].join('');
+    openApplicationWindow('graphics-ai', 'Graphics AI', '✦', content);
+    updateGraphicsRecommendation();
+  }
+
+  function openFPSBoosterApp() {
+    const content = [
+      '<div class="app-content graphics-app">',
+      '  <div class="graphics-heading"><span class="graphics-eyebrow">GAMING PERFORMANCE</span><h2>FPS Booster</h2><p>Measure this webpage, review common causes of lag, and find an open-source Windows FPS monitor.</p></div>',
+      '  <div class="graphics-status-grid">',
+      '    <div class="graphics-status-card"><span>Horizon page FPS</span><strong id="fpsMeterValue">— FPS</strong><small id="fpsMeterState">Press Start to measure this page.</small></div>',
+      '    <div class="graphics-status-card"><span>Frame time</span><strong id="fpsMeterFrameTime">— ms</strong><small>This is not a measurement of a separate game.</small></div>',
+      '  </div>',
+      '  <section class="graphics-advisor"><div class="graphics-advisor-title"><span class="graphics-ai-icon">↗</span><div><h3>Live browser FPS meter</h3><p>Counts frames rendered by this Horizon window only</p></div></div>',
+      '    <div class="games-card-actions"><button type="button" class="graphics-primary" data-fps-action="start">Start monitor</button><button type="button" class="fps-secondary" data-fps-action="stop">Stop</button></div>',
+      '  </section>',
+      '  <section class="graphics-guide"><h3>Safe Windows gaming checks</h3>',
+      '    <div class="graphics-guide-row"><strong>Game Mode</strong><span>Open Settings → Gaming → Game Mode and check that it is on.</span><span>Windows setting</span></div>',
+      '    <div class="graphics-guide-row"><strong>Dedicated GPU</strong><span>Open Settings → System → Display → Graphics. Choose your game and set High performance if it is using the wrong GPU.</span><span>RTX 5070</span></div>',
+      '    <div class="graphics-guide-row"><strong>Background apps</strong><span>Close only apps you recognize and are not using. Keep Windows security and driver services enabled.</span><span>Safe check</span></div>',
+      '    <div class="graphics-guide-row"><strong>Graphics helper</strong><span>Use the DLSS assistant to review settings in supported games.</span><button type="button" data-open-graphics>Open helper</button></div>',
+      '  </section>',
+      '  <section class="graphics-guide"><h3>GitHub FPS monitor project</h3>',
+      '    <p>SysTuneX is a separate open-source Windows app with FPS and frame-time monitoring plus optional system tuning. It is not installed or run by Horizon. Some features require administrator rights and modify Windows settings, so review the source and every change before considering it.</p>',
+      '    <a class="graphics-github-link" href="https://github.com/Anton-Babaskin/SysTuneX" target="_blank" rel="noopener noreferrer">View SysTuneX source on GitHub</a>',
+      '  </section>',
+      '  <p class="graphics-safety-note">A webpage cannot increase FPS in another game or activate DLSS. This app does not run PowerShell, edit the registry, change Windows services or alter drivers.</p>',
+      '</div>'
+    ].join('');
+    openApplicationWindow('fps-booster', 'FPS Booster', 'FPS', content);
+  }
+
+  function startBrowserFpsMeter() {
+    stopBrowserFpsMeter();
+    fpsMeterRunning = true;
+    fpsMeterFrames = 0;
+    fpsMeterLastTime = 0;
+    const value = $('#fpsMeterValue');
+    const frameTime = $('#fpsMeterFrameTime');
+    const state = $('#fpsMeterState');
+    if (state) state.textContent = 'Measuring Horizon page frames…';
+
+    const sample = now => {
+      if (!fpsMeterRunning || activeAppId !== 'fps-booster' || appWindow.hidden || appWindow.classList.contains('minimized')) {
+        stopBrowserFpsMeter();
+        return;
+      }
+      if (!fpsMeterLastTime) fpsMeterLastTime = now;
+      fpsMeterFrames += 1;
+      const elapsed = now - fpsMeterLastTime;
+      if (elapsed >= 1000) {
+        const fps = Math.round(fpsMeterFrames * 1000 / elapsed);
+        if (value) value.textContent = fps + ' FPS';
+        if (frameTime) frameTime.textContent = (elapsed / fpsMeterFrames).toFixed(1) + ' ms';
+        if (state) state.textContent = 'Live reading for this browser page';
+        fpsMeterFrames = 0;
+        fpsMeterLastTime = now;
+      }
+      fpsMeterRaf = requestAnimationFrame(sample);
+    };
+    fpsMeterRaf = requestAnimationFrame(sample);
+  }
+
+  appWindowBody.addEventListener('click', event => {
+    const game = event.target.closest('[data-launch-game]');
+    const back = event.target.closest('[data-games-back]');
+    const restart = event.target.closest('[data-game-restart]');
+    const fpsAction = event.target.closest('[data-fps-action]');
+    const graphics = event.target.closest('[data-open-graphics]');
+
+    if (game && game.dataset.launchGame === '2048') launch2048Game();
+    if (back) {
+      const frame = $('#gamesFrame');
+      if (frame) frame.src = 'about:blank';
+      openGamesApp();
+    }
+    if (restart) {
+      const frame = $('#gamesFrame');
+      if (frame) frame.src = './games/2048/index.html';
+    }
+    if (graphics) openGraphicsAIApp();
+    if (fpsAction && fpsAction.dataset.fpsAction === 'start') startBrowserFpsMeter();
+    if (fpsAction && fpsAction.dataset.fpsAction === 'stop') stopBrowserFpsMeter();
+  });
+
+  appWindowBody.addEventListener('change', event => {
+    if (event.target.matches('#graphicsResolution, #graphicsWorkload')) updateGraphicsRecommendation();
+  });
+
+    function openSystemWindow(view) {
     closeFlyouts();
     restoreWindow(systemWindow);
     $('#explorerLauncher').classList.add('active');
@@ -383,6 +587,12 @@
       navigate('overview');
     } else if (icon.dataset.desktopItem === 'recycle-bin' || icon.dataset.desktopItem === 'this-pc') {
       openSystemWindow(icon.dataset.desktopItem);
+    } else if (icon.dataset.desktopItem === 'games') {
+      openGamesApp();
+    } else if (icon.dataset.desktopItem === 'graphics-ai') {
+      openGraphicsAIApp();
+    } else if (icon.dataset.desktopItem === 'fps-booster') {
+      openFPSBoosterApp();
     } else {
       showToast(icon.dataset.desktopItem + ' is shown as a desktop icon in this preview.');
     }
@@ -393,6 +603,9 @@
     if (!icon) return;
     if (icon.dataset.desktopItem === 'settings') navigate('overview');
     else if (icon.dataset.desktopItem === 'recycle-bin' || icon.dataset.desktopItem === 'this-pc') openSystemWindow(icon.dataset.desktopItem);
+    else if (icon.dataset.desktopItem === 'games') openGamesApp();
+    else if (icon.dataset.desktopItem === 'graphics-ai') openGraphicsAIApp();
+    else if (icon.dataset.desktopItem === 'fps-booster') openFPSBoosterApp();
     else showToast(icon.dataset.desktopItem + ' is shown as a desktop icon in this preview.');
   });
 
@@ -412,7 +625,25 @@
   $('#systemBack').addEventListener('click', () => openSystemWindow('this-pc'));
   $('#systemForward').addEventListener('click', () => showToast('No next location in this preview.'));
 
-  $$('[data-system-action]').forEach(button => {
+  $('[data-app-action]').forEach(button => {
+    button.addEventListener('click', () => {
+      const action = button.dataset.appAction;
+      if (action === 'close') closeWindow(appWindow);
+      if (action === 'minimize') {
+        stopBrowserFpsMeter();
+        appWindow.classList.add('minimized');
+        $('#appLauncher').classList.remove('active');
+      }
+      if (action === 'maximize') toggleWindowMaximize(appWindow, button);
+    });
+  });
+
+  $('#appLauncher').addEventListener('click', () => {
+    restoreWindow(appWindow);
+    $('#appLauncher').classList.add('active');
+  });
+
+  $('[data-system-action]').forEach(button => {
     button.addEventListener('click', () => {
       const action = button.dataset.systemAction;
       if (action === 'close') {
@@ -516,6 +747,12 @@
     } else if (app && app.dataset.startApp === 'Settings') {
       setWindowVisible(true);
       navigate('overview');
+    } else if (app && app.dataset.startApp === 'Games') {
+      openGamesApp();
+    } else if (app && app.dataset.startApp === 'Graphics AI') {
+      openGraphicsAIApp();
+    } else if (app && app.dataset.startApp === 'FPS Booster') {
+      openFPSBoosterApp();
     } else if (app) showToast(app.dataset.startApp + ' is a Start-menu preview shortcut.');
     if (recommendation) showToast(recommendation.dataset.recommendation + ' is a sample recommended item.');
     if (action) showToast(action.dataset.startAction === 'power' ? 'Power options are visual only in this preview.' : 'This Start-menu section is a visual preview.');
@@ -622,8 +859,11 @@
   $('#startSearch').addEventListener('keydown', event => {
     if (event.key === 'Enter') {
       const query = event.currentTarget.value.trim().toLowerCase();
-      if (!query || query.includes('setting') || query.includes('personal')) navigate('personalize');
-      else showToast('No extra apps or games are included.');
+      if (query.includes('2048') || query.includes('game')) openGamesApp();
+      else if (query.includes('dlss') || query.includes('graphics')) openGraphicsAIApp();
+      else if (query.includes('fps') || query.includes('boost')) openFPSBoosterApp();
+      else if (!query || query.includes('setting') || query.includes('personal')) navigate('personalize');
+      else showToast('No matching app was found in this preview.');
       event.currentTarget.value = '';
     }
   });
@@ -646,8 +886,8 @@
 
   window.addEventListener('resize', () => {
     updateSessionDetails();
-    [settingsWindow, systemWindow, filePreviewWindow].forEach(win => {
-      if (!win || win.hidden || win.classList.contains('maximized')) return;
+    [settingsWindow, systemWindow, filePreviewWindow, appWindow].forEach(win => {
+      if (!win || win.hidden || win.classList.contains('minimized') || win.classList.contains('maximized')) return;
       const rect = win.getBoundingClientRect();
       if (rect.right > window.innerWidth) win.style.left = Math.max(8, window.innerWidth - win.offsetWidth - 8) + 'px';
       if (rect.bottom > window.innerHeight - 44) win.style.top = Math.max(8, window.innerHeight - win.offsetHeight - 52) + 'px';
