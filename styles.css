@@ -775,6 +775,10 @@ body[data-theme="light"] .care-card,body[data-theme="light"] .care-disclaimer{ba
 .efootball-requirement-list span{font-size:10px;color:var(--muted)}
 .efootball-requirement-list strong{font-size:11px;line-height:1.45}
 .efootball-note{font-size:10px;line-height:1.6;color:var(--muted);margin:13px 1px}
+.efootball-warning{margin:14px 0;padding:13px 15px;border:1px solid #c99b5570;border-radius:10px;background:#c99b5512}
+.efootball-warning strong{font-size:11px;color:#e7c27d}
+.efootball-warning p{font-size:10px;line-height:1.6;color:var(--muted);margin:6px 0}
+.efootball-warning a{font-size:10px;color:var(--accent);text-decoration:none}
 .efootball-official-link a{font-size:10px;color:var(--accent);text-decoration:none}
 .efootball-app-logo{background:linear-gradient(135deg,#24b78a,#176d68);color:#fff;font-size:15px;border-radius:7px;font-weight:900}
 @media(max-width:700px){
